@@ -73,9 +73,13 @@ cerrar/abrir, `.w` advertir).
 | `.cerrar` | `.mute` | `.c` | Solo admins escriben |
 | `.abrir` | `.unmute` | `.o` | Todos escriben |
 | `.info` | `.groupinfo` | `.i` | Ficha del grupo |
-| `.enlace` | `.invite` | `.inv` | Enlace de invitación |
+| `.enlace` | `.invite` | `.inv` | Enlace de invitación (`.enlace rotar` lo renueva) |
 | `.nombre` | `.setname` | `.n` | Cambia el nombre del grupo |
 | `.descripcion` | `.setdesc` | `.ds` | Cambia la descripción |
+| `.bienvenida` | `.welcome` | `.b` | `on`, `off`, `set <texto>`, `reset` |
+| `.despedida` | `.farewell` | `.d` | `on`, `off`, `set <texto>`, `reset` |
+| `.reglas` | `.rules` | `.r` | Muestra o define (`set`) las reglas |
+| `.horario` | `.schedule` | `.hr` | `23:00 08:00` cierra de noche; `off` lo quita |
 | `.antilink` | `.antilink` | `.al` | Borra links y advierte |
 | `.antiflood` | `.antiflood` | `.afl` | Borra y advierte por ráfagas |
 | `.antibadword` | `.antibadword` | `.abw` | Borra y advierte por palabras de la lista |
@@ -103,6 +107,25 @@ Si el bot no es admin no puede borrar ni expulsar: lo registra una vez en el log
 y deja pasar el mensaje. El modo (`public`/`admin`/`private`) se aplica antes de
 los permisos del comando.
 
+## Bienvenida, reglas y horario
+
+`bienvenida` y `despedida` aceptan una plantilla con `{user}`, `{grupo}` y
+`{miembros}` (también `{group}` y `{members}`):
+
+```
+.bienvenida on
+.bienvenida set Hola {user}, te damos la bienvenida a *{grupo}*.
+.despedida on
+```
+
+El horario revisa cada 30 s y aplica el cambio una sola vez por ventana (no
+repite el aviso ni pisa un cierre manual dentro de la misma franja). Usa la hora
+local del servidor: revisá que la zona horaria sea la tuya (`TZ` en `.env`).
+
+```
+.horario 23:00 08:00
+.horario off
+```
 
 ## Log de acciones
 
@@ -134,6 +157,9 @@ src/
   groups.ts       cache de metadata de grupo (60 s)
   jid.ts          identidades y extracción de texto
   store.ts        configuración por grupo en JSON atómico
+  template.ts     plantillas de bienvenida/despedida
+  schedule.ts     cálculos de horario (puro)
+  scheduler.ts    tarea que aplica el horario cada 30 s
   participants.ts bienvenida / despedida
   commands/       un archivo por familia de comandos
 ```
@@ -146,14 +172,15 @@ array de `src/commands/index.ts`. Las flags (`adminOnly`, `botAdmin`,
 
 ## Configuración por grupo
 
-`data/settings.json` guarda por grupo: `welcome`, `farewell`, `rules`, `antilink`,
-`antiflood`, `antibadword`, `badwords`, `warnLimit` y las advertencias por
-usuario. En `global`: `mode` y `anticall`.
+`data/settings.json` guarda por grupo: `welcome`, `welcomeText`, `farewell`,
+`farewellText`, `rules`, `schedule`, `antilink`, `antiflood`, `antibadword`,
+`badwords`, `warnLimit` y las advertencias por usuario. En `global`: `mode` y
+`anticall`.
 
 ## Sprints
 
-- ~~Base, grupos y moderación~~ (hecho: sprint 1)
-- **Sprint 2**: bienvenida/despedida con plantilla, reglas, horario, rotar enlace
+- ~~Sprint 1: base, grupos y moderación~~ (hecho)
+- ~~Sprint 2: bienvenida/despedida con plantilla, reglas, horario, rotar enlace~~ (hecho)
 - **Sprint 3**: stickers (imagen/video), take, toimg, emojimix, attp, packs
 - **Sprint 4**: recordatorio, stats, logs, backup, qr, clima, traducir, encuesta
 - **Sprint 5**: IA, operación (reiniciar/apagar, healthcheck), deploy

@@ -4,6 +4,7 @@ import { groupMetadata, invalidateGroup } from "./groups.js";
 import { onlyDigits } from "./jid.js";
 import type { Logger } from "./logger.js";
 import type { Store } from "./store.js";
+import { defaultFarewell, defaultWelcome, renderTemplate } from "./template.js";
 
 export interface ParticipantUpdate {
   id: string;
@@ -19,7 +20,7 @@ const actionLabel: Record<ParticipantAction, string> = {
   modify: "modificado",
 };
 
-function mention(participant: GroupParticipant): string {
+function handle(participant: GroupParticipant): string {
   return `@${participant.id.split("@")[0]}`;
 }
 
@@ -42,20 +43,38 @@ export async function handleParticipants(
     users: update.participants.map(phone).join(","),
   });
 
-  const { welcome } = store.group(update.id);
-  if (update.action !== "add" || !welcome) return;
+  const settings = store.group(update.id);
+  const announceWelcome = update.action === "add" && settings.welcome;
+  const announceFarewell = update.action === "remove" && settings.farewell;
+  if (!announceWelcome && !announceFarewell) return;
 
   const group = await groupMetadata(sock, update.id, true);
   const subject = group?.subject ?? "el grupo";
+  const members = group?.participants.length ?? 0;
+
+  const template = announceWelcome
+    ? (settings.welcomeText ?? defaultWelcome)
+    : (settings.farewellText ?? defaultFarewell);
+
+  const lines = update.participants.map((participant) =>
+    renderTemplate(template, { user: handle(participant), group: subject, members }),
+  );
   const mentions = update.participants.map((participant) => participant.id);
 
-  const text = [`Bienvenido ${update.participants.map(mention).join(", ")} a *${subject}*.`].join("\n");
-
   try {
-    await sock.sendMessage(update.id, { text, mentions });
-    audit({ kind: "welcome", chat: update.id, users: update.participants.map(phone).join(",") });
+    await sock.sendMessage(update.id, { text: lines.join("\n"), mentions });
+    audit({
+      kind: announceWelcome ? "welcome" : "farewell",
+      chat: update.id,
+      users: update.participants.map(phone).join(","),
+    });
   } catch (error) {
-    log.error("no pude enviar la bienvenida:", error instanceof Error ? error.message : error);
-    audit({ kind: "error", where: "welcome", chat: update.id, reason: error instanceof Error ? error.message : String(error) });
+    log.error("no pude enviar el mensaje de bienvenida/despedida:", error instanceof Error ? error.message : error);
+    audit({
+      kind: "error",
+      where: announceWelcome ? "welcome" : "farewell",
+      chat: update.id,
+      reason: error instanceof Error ? error.message : String(error),
+    });
   }
 }

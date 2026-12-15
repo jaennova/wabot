@@ -34,6 +34,11 @@ export function shutdown(): void {
   active = undefined;
 }
 
+/** Socket activo; cambia después de cada reconexión. */
+export function activeSocket(): WASocket | undefined {
+  return active;
+}
+
 export async function startConnection(handlers: ConnectionHandlers): Promise<void> {
   const { state, saveCreds } = await useMultiFileAuthState(config.sessionDir);
   const { version } = await fetchLatestBaileysVersion();

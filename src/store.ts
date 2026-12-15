@@ -7,6 +7,8 @@ export interface GroupSettings {
   farewell: boolean;
   farewellText?: string;
   rules?: string;
+  /** Hora local del servidor: "HH:MM". */
+  schedule?: { close: string; open: string };
   antilink: boolean;
   antiflood: boolean;
   antibadword: boolean;
@@ -84,6 +86,10 @@ export class Store {
 
   global(): GlobalSettings {
     return this.globalSettings;
+  }
+
+  entries(): [string, GroupSettings][] {
+    return [...this.groups.entries()];
   }
 
   async updateGroup(jid: string, patch: Partial<GroupSettings>): Promise<GroupSettings> {

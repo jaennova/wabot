@@ -175,9 +175,25 @@ export const link: Command = {
   name: "enlace",
   english: "invite",
   short: ["inv"],
-  description: "Enlace de invitación del grupo",
+  description: "Enlace de invitación del grupo (rotar para generar uno nuevo)",
+  usage: "[rotar]",
   category: "grupo",
   run: async (ctx) => {
+    const action = (ctx.args[0] ?? "").toLowerCase();
+
+    if (["rotar", "reset", "revoke", "new"].includes(action)) {
+      try {
+        const code = await ctx.sock.groupRevokeInvite(ctx.jid);
+        ctx.log("enlace rotado");
+        await ctx.reply(
+          code ? `Nuevo enlace: https://chat.whatsapp.com/${code}` : "Listo, el enlace anterior quedó invalidado.",
+        );
+      } catch {
+        await ctx.reply("No pude rotar el enlace. Asegurate de que el bot sea administrador.");
+      }
+      return;
+    }
+
     const code = await ctx.sock.groupInviteCode(ctx.jid);
     await ctx.reply(code ? `https://chat.whatsapp.com/${code}` : "No pude obtener el enlace.");
   },

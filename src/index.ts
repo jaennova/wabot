@@ -1,11 +1,12 @@
 import { audit } from "./audit.js";
 import { commands } from "./commands/index.js";
 import { config } from "./config.js";
-import { shutdown, startConnection } from "./connection.js";
+import { activeSocket, shutdown, startConnection } from "./connection.js";
 import { handleMessage } from "./handler.js";
 import { createLogger } from "./logger.js";
 import { handleParticipants } from "./participants.js";
 import { assertUniqueCommands } from "./router.js";
+import { startScheduler } from "./scheduler.js";
 import { Store } from "./store.js";
 
 const log = createLogger(config.botName, config.logLevel);
@@ -49,6 +50,8 @@ async function main(): Promise<void> {
 
   process.on("SIGINT", () => void stop());
   process.on("SIGTERM", () => void stop());
+
+  startScheduler(activeSocket, store, log);
 
   await startConnection({
     onMessage: async (sock, msg) => {

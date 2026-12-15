@@ -7,7 +7,7 @@ import { logger } from "./logger.js";
 const MAX_BYTES = 1_000_000;
 const CHECK_EVERY = 50;
 
-export type AuditKind = "command" | "action" | "denied" | "participants" | "welcome" | "connection" | "error";
+export type AuditKind = "command" | "action" | "denied" | "participants" | "welcome" | "farewell" | "connection" | "error";
 
 export interface AuditEvent {
   kind: AuditKind;

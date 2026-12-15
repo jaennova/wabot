@@ -39,7 +39,12 @@ describe("Store", () => {
 
   it("persiste cambios entre instancias", async () => {
     const { store, dir } = await makeStore();
-    await store.updateGroup("grupo@g.us", { welcome: true, warnLimit: 5 });
+    await store.updateGroup("grupo@g.us", {
+      welcome: true,
+      warnLimit: 5,
+      rules: "No links",
+      schedule: { close: "23:00", open: "08:00" },
+    });
     await store.addWarning("grupo@g.us", "56911111111@s.whatsapp.net", 1);
     await store.updateGlobal({ mode: "admin", anticall: true });
     await store.flush();
@@ -49,6 +54,8 @@ describe("Store", () => {
     const settings = reloaded.group("grupo@g.us");
     expect(settings.welcome).toBe(true);
     expect(settings.warnLimit).toBe(5);
+    expect(settings.rules).toBe("No links");
+    expect(settings.schedule).toEqual({ close: "23:00", open: "08:00" });
     expect(settings.warnings["56911111111@s.whatsapp.net"]).toBe(1);
     expect(reloaded.global()).toEqual({ mode: "admin", anticall: true });
   });
@@ -63,7 +70,13 @@ describe("Store", () => {
 
     const reloaded = new Store(dir);
     await reloaded.load();
-    expect(reloaded.group("g@g.us")).toMatchObject({ welcome: true, antilink: true, warnLimit: 3, badwords: [] });
+    expect(reloaded.group("g@g.us")).toMatchObject({
+      welcome: true,
+      antilink: true,
+      warnLimit: 3,
+      badwords: [],
+    });
+    expect(reloaded.group("g@g.us").schedule).toBeUndefined();
     expect(reloaded.global().mode).toBe("public");
   });
 

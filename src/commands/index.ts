@@ -27,6 +27,7 @@ import {
 } from "./moderation.js";
 import { ping } from "./ping.js";
 import { status } from "./status.js";
+import { farewell, rules, schedule, welcome } from "./welcome.js";
 
 export const commands: readonly Command[] = [
   menu,
@@ -44,6 +45,10 @@ export const commands: readonly Command[] = [
   link,
   setName,
   setDescription,
+  welcome,
+  farewell,
+  rules,
+  schedule,
   antilink,
   antiflood,
   antibadword,
