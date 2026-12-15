@@ -15,8 +15,9 @@ function formatUptime(ms: number): string {
 }
 
 export const status: Command = {
-  name: "status",
-  aliases: ["estado"],
+  name: "estado",
+  english: "status",
+  short: ["st"],
   description: "Muestra el estado del bot",
   category: "info",
   run: async ({ reply, sock, isGroup, group }) => {

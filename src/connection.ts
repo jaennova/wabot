@@ -4,6 +4,7 @@ import {
   makeCacheableSignalKeyStore,
   makeWASocket,
   useMultiFileAuthState,
+  type WACallEvent,
   type WASocket,
   type WAMessage,
 } from "baileys";
@@ -18,6 +19,7 @@ import type { ParticipantUpdate } from "./participants.js";
 export interface ConnectionHandlers {
   onMessage: (sock: WASocket, msg: WAMessage) => Promise<void>;
   onParticipants: (sock: WASocket, update: ParticipantUpdate) => Promise<void>;
+  onCall: (sock: WASocket, calls: WACallEvent[]) => Promise<void>;
 }
 
 const MAX_BACKOFF_MS = 30_000;
@@ -73,6 +75,14 @@ export async function startConnection(handlers: ConnectionHandlers): Promise<voi
   sock.ev.on("groups.update", (updates) => {
     for (const update of updates) {
       if (update.id) invalidateGroup(update.id);
+    }
+  });
+
+  sock.ev.on("call", async (calls) => {
+    try {
+      await handlers.onCall(sock, calls);
+    } catch (error) {
+      logger.error("error en evento de llamada:", error instanceof Error ? error.message : error);
     }
   });
 

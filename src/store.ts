@@ -3,24 +3,51 @@ import { join } from "node:path";
 
 export interface GroupSettings {
   welcome: boolean;
+  welcomeText?: string;
+  farewell: boolean;
+  farewellText?: string;
+  rules?: string;
   antilink: boolean;
+  antiflood: boolean;
+  antibadword: boolean;
+  badwords: string[];
+  warnLimit: number;
   /** userId -> cantidad de advertencias */
   warnings: Record<string, number>;
 }
 
-const emptyGroup = (): GroupSettings => ({ welcome: false, antilink: false, warnings: {} });
+export type BotMode = "public" | "admin" | "private";
+
+export interface GlobalSettings {
+  mode: BotMode;
+  anticall: boolean;
+}
+
+const emptyGroup = (): GroupSettings => ({
+  welcome: false,
+  farewell: false,
+  antilink: false,
+  antiflood: false,
+  antibadword: false,
+  badwords: [],
+  warnLimit: 3,
+  warnings: {},
+});
+
+const emptyGlobal = (): GlobalSettings => ({ mode: "public", anticall: false });
 
 interface FileShape {
   groups?: Record<string, Partial<GroupSettings>>;
+  global?: Partial<GlobalSettings>;
 }
 
 /**
- * Configuración por grupo en un JSON chico. Se escribe con debounce y
- * rename atómico: si el proceso muere a mitad de escritura, el archivo
- * anterior queda intacto.
+ * Configuración en un JSON chico. Se escribe con debounce y rename atómico:
+ * si el proceso muere a mitad de escritura, el archivo anterior queda intacto.
  */
 export class Store {
   private readonly groups = new Map<string, GroupSettings>();
+  private globalSettings: GlobalSettings = emptyGlobal();
   private readonly path: string;
   private timer: NodeJS.Timeout | undefined;
 
@@ -34,8 +61,14 @@ export class Store {
       const raw = await readFile(this.path, "utf8");
       const data = JSON.parse(raw) as FileShape;
       for (const [jid, value] of Object.entries(data.groups ?? {})) {
-        this.groups.set(jid, { ...emptyGroup(), ...value, warnings: { ...value.warnings } });
+        this.groups.set(jid, {
+          ...emptyGroup(),
+          ...value,
+          badwords: [...(value.badwords ?? [])],
+          warnings: { ...value.warnings },
+        });
       }
+      this.globalSettings = { ...emptyGlobal(), ...data.global };
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     }
@@ -49,11 +82,21 @@ export class Store {
     return created;
   }
 
+  global(): GlobalSettings {
+    return this.globalSettings;
+  }
+
   async updateGroup(jid: string, patch: Partial<GroupSettings>): Promise<GroupSettings> {
     const next = { ...this.group(jid), ...patch };
     this.groups.set(jid, next);
     this.scheduleFlush();
     return next;
+  }
+
+  async updateGlobal(patch: Partial<GlobalSettings>): Promise<GlobalSettings> {
+    this.globalSettings = { ...this.globalSettings, ...patch };
+    this.scheduleFlush();
+    return this.globalSettings;
   }
 
   async addWarning(jid: string, userId: string, delta = 1): Promise<number> {
@@ -85,8 +128,12 @@ export class Store {
     }
 
     const tmp = `${this.path}.tmp`;
+    const payload = {
+      global: this.globalSettings,
+      groups: Object.fromEntries(this.groups),
+    };
     await mkdir(this.dir, { recursive: true });
-    await writeFile(tmp, JSON.stringify({ groups: Object.fromEntries(this.groups) }, null, 2), "utf8");
+    await writeFile(tmp, JSON.stringify(payload, null, 2), "utf8");
     await rename(tmp, this.path);
   }
 }

@@ -4,8 +4,10 @@ import { groupMetadata } from "./groups.js";
 import { expandIdentities } from "./identity.js";
 import { formatUser, isGroupJid, senderIds, textOf } from "./jid.js";
 import type { Logger } from "./logger.js";
+import { moderate } from "./moderation.js";
 import { checkAccess, isGroupAdmin, isOwner } from "./permissions.js";
 import { findCommand, parseCommand } from "./router.js";
+import type { Store } from "./store.js";
 import type { Command, PermissionState } from "./types.js";
 
 export interface HandleInput {
@@ -14,6 +16,7 @@ export interface HandleInput {
   commands: readonly Command[];
   prefixes: readonly string[];
   ownerNumber: string;
+  store: Store;
   log: Logger;
 }
 
@@ -26,7 +29,7 @@ function describe(group: GroupMetadata | undefined): string {
 }
 
 export async function handleMessage(input: HandleInput): Promise<void> {
-  const { sock, msg, commands, prefixes, ownerNumber, log } = input;
+  const { sock, msg, commands, prefixes, ownerNumber, store, log } = input;
 
   const jid = msg.key.remoteJid;
   if (!jid || msg.key.fromMe) return;
@@ -34,41 +37,75 @@ export async function handleMessage(input: HandleInput): Promise<void> {
   const text = textOf(msg);
   if (!text) return;
 
-  const parsed = parseCommand(text, prefixes);
-  if (!parsed) return;
-
-  const command = findCommand(commands, parsed.command);
-  if (!command) return;
-
   const isGroup = isGroupJid(jid);
+  const settings = isGroup ? store.group(jid) : undefined;
+  const parsed = parseCommand(text, prefixes);
+  const command = parsed ? findCommand(commands, parsed.command) : undefined;
+  const watching = Boolean(
+    isGroup && settings && (settings.antilink || settings.antiflood || settings.antibadword),
+  );
+
+  // Sin comando ni moderación activa no hay nada que hacer: evitamos pedir
+  // metadata e identidades en cada mensaje del grupo.
+  if (!command && !watching) return;
+
   const ids = await expandIdentities(sock, senderIds(msg));
   const botIds = await expandIdentities(
     sock,
     [sock.user?.id, sock.user?.lid].filter((value): value is string => typeof value === "string"),
   );
+  const group = isGroup ? await groupMetadata(sock, jid) : undefined;
+  const reply = (body: string) => sock.sendMessage(jid, { text: body }, { quoted: msg });
+  const user = formatUser(ids);
 
-  const evaluate = (group: GroupMetadata | undefined): PermissionState => ({
+  const evaluate = (metadata: GroupMetadata | undefined): PermissionState => ({
     isGroup,
     owner: isOwner(ids, ownerNumber),
-    admin: isGroupAdmin(group, ids),
-    botAdmin: isGroupAdmin(group, botIds),
+    admin: isGroupAdmin(metadata, ids),
+    botAdmin: isGroupAdmin(metadata, botIds),
   });
 
-  let group = isGroup ? await groupMetadata(sock, jid) : undefined;
   let permission = evaluate(group);
+
+  if (watching && group && settings) {
+    const handled = await moderate({
+      sock,
+      msg,
+      jid,
+      text,
+      group,
+      ids,
+      botIds,
+      ownerNumber,
+      settings,
+      store,
+      log,
+    });
+    if (handled) return;
+  }
+
+  if (!command || !parsed) return;
+
+  const mode = store.global().mode;
+  if (mode === "private" && !permission.owner) {
+    audit({ kind: "denied", command: command.name, user, chat: jid, reason: "modo privado" });
+    return;
+  }
+  if (mode === "admin" && isGroup && !permission.owner && !permission.admin) {
+    audit({ kind: "denied", command: command.name, user, chat: jid, reason: "modo admin" });
+    return;
+  }
+
   let denial = checkAccess(command, permission);
 
   // La metadata puede estar vieja (el admin se ascendió hace un segundo) o
   // venir con otro formato de identidad. Si el comando depende de ser admin,
   // refrescamos una vez antes de negar.
   if (denial && isGroup && (command.adminOnly || command.botAdmin)) {
-    group = await groupMetadata(sock, jid, true);
-    permission = evaluate(group);
+    const refreshed = await groupMetadata(sock, jid, true);
+    permission = evaluate(refreshed);
     denial = checkAccess(command, permission);
   }
-
-  const reply = (body: string) => sock.sendMessage(jid, { text: body }, { quoted: msg });
-  const user = formatUser(ids);
 
   if (denial) {
     if (command.adminOnly || command.botAdmin) {
@@ -113,9 +150,9 @@ export async function handleMessage(input: HandleInput): Promise<void> {
       command: command.name,
       prefix,
       commands,
+      store,
       reply,
-      log: (message, data) =>
-        audit({ kind: "action", command: command.name, user, chat: jid, message, ...data }),
+      log: (message, data) => audit({ kind: "action", command: command.name, user, chat: jid, message, ...data }),
     });
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);

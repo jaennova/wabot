@@ -21,20 +21,50 @@ afterEach(async () => {
 describe("Store", () => {
   it("arranca con valores por defecto", async () => {
     const { store } = await makeStore();
-    expect(store.group("grupo@g.us")).toEqual({ welcome: false, antilink: false, warnings: {} });
+    expect(store.group("grupo@g.us")).toMatchObject({
+      welcome: false,
+      antilink: false,
+      antiflood: false,
+      antibadword: false,
+      badwords: [],
+      warnLimit: 3,
+      warnings: {},
+    });
+  });
+
+  it("arranca en modo public sin anticall", async () => {
+    const { store } = await makeStore();
+    expect(store.global()).toEqual({ mode: "public", anticall: false });
   });
 
   it("persiste cambios entre instancias", async () => {
     const { store, dir } = await makeStore();
-    await store.updateGroup("grupo@g.us", { welcome: true });
+    await store.updateGroup("grupo@g.us", { welcome: true, warnLimit: 5 });
     await store.addWarning("grupo@g.us", "56911111111@s.whatsapp.net", 1);
+    await store.updateGlobal({ mode: "admin", anticall: true });
     await store.flush();
 
     const reloaded = new Store(dir);
     await reloaded.load();
     const settings = reloaded.group("grupo@g.us");
     expect(settings.welcome).toBe(true);
+    expect(settings.warnLimit).toBe(5);
     expect(settings.warnings["56911111111@s.whatsapp.net"]).toBe(1);
+    expect(reloaded.global()).toEqual({ mode: "admin", anticall: true });
+  });
+
+  it("migra un archivo viejo sin los campos nuevos", async () => {
+    const { dir } = await makeStore();
+    const { writeFile } = await import("node:fs/promises");
+    await writeFile(
+      join(dir, "settings.json"),
+      JSON.stringify({ groups: { "g@g.us": { welcome: true, antilink: true, warnings: {} } } }),
+    );
+
+    const reloaded = new Store(dir);
+    await reloaded.load();
+    expect(reloaded.group("g@g.us")).toMatchObject({ welcome: true, antilink: true, warnLimit: 3, badwords: [] });
+    expect(reloaded.global().mode).toBe("public");
   });
 
   it("acumula y resetea advertencias", async () => {
@@ -57,8 +87,9 @@ describe("Store", () => {
     await store.flush();
 
     const raw = await readFile(join(dir, "settings.json"), "utf8");
-    expect(JSON.parse(raw)).toEqual({
-      groups: { "g@g.us": { welcome: false, antilink: true, warnings: {} } },
+    expect(JSON.parse(raw)).toMatchObject({
+      global: { mode: "public", anticall: false },
+      groups: { "g@g.us": { antilink: true, warnLimit: 3 } },
     });
   });
 });

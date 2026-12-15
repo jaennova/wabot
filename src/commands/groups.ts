@@ -50,7 +50,8 @@ export const kick: Command = {
   ...groupBase,
   botAdmin: true,
   name: "expulsar",
-  aliases: ["kick", "ban"],
+  english: "kick",
+  short: ["k"],
   description: "Saca a alguien del grupo",
   usage: "<@mención | respondido | número>",
   category: "grupo",
@@ -61,7 +62,8 @@ export const promote: Command = {
   ...groupBase,
   botAdmin: true,
   name: "ascender",
-  aliases: ["promote"],
+  english: "promote",
+  short: ["pr"],
   description: "Hace admin a alguien",
   usage: "<@mención | respondido>",
   category: "grupo",
@@ -72,7 +74,8 @@ export const demote: Command = {
   ...groupBase,
   botAdmin: true,
   name: "degradar",
-  aliases: ["demote"],
+  english: "demote",
+  short: ["dg"],
   description: "Le quita el admin a alguien",
   usage: "<@mención | respondido>",
   category: "grupo",
@@ -83,7 +86,8 @@ export const add: Command = {
   ...groupBase,
   botAdmin: true,
   name: "agregar",
-  aliases: ["add"],
+  english: "add",
+  short: ["ag"],
   description: "Agrega a alguien al grupo",
   usage: "<número con código de país>",
   category: "grupo",
@@ -94,7 +98,8 @@ export const del: Command = {
   ...groupBase,
   botAdmin: true,
   name: "borrar",
-  aliases: ["del", "delete"],
+  english: "delete",
+  short: ["e"],
   description: "Borra el mensaje al que respondés",
   category: "grupo",
   run: async (ctx) => {
@@ -113,7 +118,8 @@ export const del: Command = {
 export const close: Command = {
   ...groupBase,
   name: "cerrar",
-  aliases: ["mute"],
+  english: "mute",
+  short: ["c"],
   description: "Solo admins pueden escribir",
   category: "grupo",
   run: async (ctx) => {
@@ -125,7 +131,8 @@ export const close: Command = {
 export const open: Command = {
   ...groupBase,
   name: "abrir",
-  aliases: ["unmute"],
+  english: "unmute",
+  short: ["o"],
   description: "Todos pueden escribir",
   category: "grupo",
   run: async (ctx) => {
@@ -137,7 +144,8 @@ export const open: Command = {
 export const info: Command = {
   ...groupBase,
   name: "info",
-  aliases: ["groupinfo"],
+  english: "groupinfo",
+  short: ["i"],
   description: "Ficha del grupo",
   category: "grupo",
   run: async (ctx) => {
@@ -165,7 +173,8 @@ export const info: Command = {
 export const link: Command = {
   ...groupBase,
   name: "enlace",
-  aliases: ["link", "invite"],
+  english: "invite",
+  short: ["inv"],
   description: "Enlace de invitación del grupo",
   category: "grupo",
   run: async (ctx) => {
@@ -177,7 +186,8 @@ export const link: Command = {
 export const setName: Command = {
   ...groupBase,
   name: "nombre",
-  aliases: ["setname"],
+  english: "setname",
+  short: ["n"],
   description: "Cambia el nombre del grupo",
   usage: "<nuevo nombre>",
   category: "grupo",
@@ -196,7 +206,8 @@ export const setName: Command = {
 export const setDescription: Command = {
   ...groupBase,
   name: "descripcion",
-  aliases: ["setdesc"],
+  english: "setdesc",
+  short: ["ds"],
   description: "Cambia la descripción del grupo",
   usage: "<texto>",
   category: "grupo",

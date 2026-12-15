@@ -1,12 +1,16 @@
+import { audit } from "./audit.js";
 import { commands } from "./commands/index.js";
 import { config } from "./config.js";
 import { shutdown, startConnection } from "./connection.js";
 import { handleMessage } from "./handler.js";
 import { createLogger } from "./logger.js";
 import { handleParticipants } from "./participants.js";
+import { assertUniqueCommands } from "./router.js";
 import { Store } from "./store.js";
 
 const log = createLogger(config.botName, config.logLevel);
+
+assertUniqueCommands(commands);
 
 /**
  * Baileys reentrega mensajes después de reconectar y WhatsApp reintenta el
@@ -55,10 +59,23 @@ async function main(): Promise<void> {
         commands,
         prefixes: config.prefixes,
         ownerNumber: config.ownerNumber,
+        store,
         log,
       });
     },
     onParticipants: (sock, update) => handleParticipants(sock, update, store, log),
+    onCall: async (sock, calls) => {
+      if (!store.global().anticall) return;
+      for (const call of calls) {
+        if (call.status !== "offer") continue;
+        try {
+          await sock.rejectCall(call.id, call.from);
+          audit({ kind: "action", command: "anticall", user: call.from, callId: call.id });
+        } catch (error) {
+          log.warn("no pude rechazar la llamada:", error instanceof Error ? error.message : error);
+        }
+      }
+    },
   });
 }
 

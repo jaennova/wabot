@@ -55,25 +55,54 @@ Para expulsar: respondé a un mensaje o mencioná a la persona con `.expulsar`.
 
 ## Comandos
 
-| Comando | Aliases | Qué hace |
-| --- | --- | --- |
-| `.menu` | `help`, `ayuda` | Lista de comandos |
-| `.ping` | | Verifica que responda |
-| `.status` | `estado` | Uptime, memoria, sesión |
-| `.expulsar` | `kick`, `ban` | Saca a alguien del grupo |
-| `.ascender` | `promote` | Hace admin a alguien |
-| `.degradar` | `demote` | Le quita el admin |
-| `.agregar` | `add` | Agrega a alguien por número |
-| `.borrar` | `del`, `delete` | Borra el mensaje respondido |
-| `.cerrar` | `mute` | Solo admins escriben |
-| `.abrir` | `unmute` | Todos escriben |
-| `.info` | `groupinfo` | Ficha del grupo |
-| `.enlace` | `link`, `invite` | Enlace de invitación |
-| `.nombre` | `setname` | Cambia el nombre del grupo |
-| `.descripcion` | `setdesc` | Cambia la descripción |
+Cada comando tiene tres formas: español, inglés y abreviatura. Las abreviaturas
+están pensadas para lo que más se usa (`.e` borrar, `.k` expulsar, `.c`/`.o`
+cerrar/abrir, `.w` advertir).
+
+| Español | Inglés | Corto | Qué hace |
+| --- | --- | --- | --- |
+| `.menu` | `.help` | `.h` | Lista de comandos (`.menu moderacion` filtra) |
+| `.ping` | `.ping` | `.p` | Verifica que responda |
+| `.estado` | `.status` | `.st` | Uptime, memoria, sesión |
+| `.modo` | `.mode` | `.m` | `public`, `admin` o `private` (dueño) |
+| `.expulsar` | `.kick` | `.k` | Saca a alguien del grupo |
+| `.ascender` | `.promote` | `.pr` | Hace admin a alguien |
+| `.degradar` | `.demote` | `.dg` | Le quita el admin |
+| `.agregar` | `.add` | `.ag` | Agrega a alguien por número |
+| `.borrar` | `.delete` | `.e` | Borra el mensaje respondido |
+| `.cerrar` | `.mute` | `.c` | Solo admins escriben |
+| `.abrir` | `.unmute` | `.o` | Todos escriben |
+| `.info` | `.groupinfo` | `.i` | Ficha del grupo |
+| `.enlace` | `.invite` | `.inv` | Enlace de invitación |
+| `.nombre` | `.setname` | `.n` | Cambia el nombre del grupo |
+| `.descripcion` | `.setdesc` | `.ds` | Cambia la descripción |
+| `.antilink` | `.antilink` | `.al` | Borra links y advierte |
+| `.antiflood` | `.antiflood` | `.afl` | Borra y advierte por ráfagas |
+| `.antibadword` | `.antibadword` | `.abw` | Borra y advierte por palabras de la lista |
+| `.badword` | `.badword` | `.bw` | `add`, `del` o `list` de palabras |
+| `.warn` | `.warn` | `.w` | Suma una advertencia |
+| `.unwarn` | `.unwarn` | `.uw` | Quita una advertencia |
+| `.warns` | `.warns` | `.ws` | Muestra las advertencias |
+| `.warnlimit` | `.warnlimit` | `.wl` | Límite antes de expulsar (1-10) |
+| `.anticall` | `.anticall` | `.ac` | Rechaza llamadas (dueño) |
 
 Los comandos de grupo necesitan que quien los usa sea admin; los que modifican
 el grupo necesitan además que el bot sea admin.
+
+## Moderación
+
+Con `antilink`, `antiflood` o `antibadword` activos, el bot intercepta los
+mensajes **antes** del router:
+
+1. Ignora al dueño y a los admins del grupo.
+2. Borra el mensaje y suma una advertencia.
+3. Avisa en el grupo con la mención.
+4. Al llegar a `warnlimit` (3 por defecto), expulsa y reinicia las advertencias.
+
+Si el bot no es admin no puede borrar ni expulsar: lo registra una vez en el log
+y deja pasar el mensaje. El modo (`public`/`admin`/`private`) se aplica antes de
+los permisos del comando.
+
 
 ## Log de acciones
 
@@ -97,12 +126,15 @@ src/
   index.ts        arranque, deduplicación, apagado limpio
   connection.ts   socket, reconexión con backoff, QR / código
   handler.ts      arma el contexto y aplica permisos
-  router.ts       parseo del comando (puro, testeado)
+  router.ts       parseo, búsqueda por alias y unicidad (puro)
   permissions.ts  dueño, admin del grupo, admin del bot
+  moderation.ts   antilink, antiflood, antibadword
+  audit.ts        log de acciones (consola + data/actions.log)
+  identity.ts     traducción lid <-> teléfono
   groups.ts       cache de metadata de grupo (60 s)
-  jid.ts          identidades (jid, lid, teléfono) y extracción de texto
-  store.ts        configuración por grupo en JSON con escritura atómica
-  participants.ts mensaje de bienvenida
+  jid.ts          identidades y extracción de texto
+  store.ts        configuración por grupo en JSON atómico
+  participants.ts bienvenida / despedida
   commands/       un archivo por familia de comandos
 ```
 
@@ -114,17 +146,17 @@ array de `src/commands/index.ts`. Las flags (`adminOnly`, `botAdmin`,
 
 ## Configuración por grupo
 
-`data/settings.json` guarda `welcome`, `antilink` y las advertencias por usuario.
-Todavía no hay comandos para prenderlos: se edita el archivo mientras no exista
-la fase de moderación.
+`data/settings.json` guarda por grupo: `welcome`, `farewell`, `rules`, `antilink`,
+`antiflood`, `antibadword`, `badwords`, `warnLimit` y las advertencias por
+usuario. En `global`: `mode` y `anticall`.
 
-## Pendiente
+## Sprints
 
-- **Moderación**: antilink, advertencias con expulsión automática, antispam
-- **Alertas**: avisos al dueño cuando entra alguien, cuando se detecta un link,
-  o cuando el bot pierde la conexión
-- **Stickers**: imagen y video a WebP (necesita `sharp` y `ffmpeg-static`)
-- **Comandos de owner**: apagar/encender el bot, modo privado
+- ~~Base, grupos y moderación~~ (hecho: sprint 1)
+- **Sprint 2**: bienvenida/despedida con plantilla, reglas, horario, rotar enlace
+- **Sprint 3**: stickers (imagen/video), take, toimg, emojimix, attp, packs
+- **Sprint 4**: recordatorio, stats, logs, backup, qr, clima, traducir, encuesta
+- **Sprint 5**: IA, operación (reiniciar/apagar, healthcheck), deploy
 
 ## Deploy
 

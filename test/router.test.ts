@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { findCommand, parseCommand } from "../src/router.js";
+import { commands } from "../src/commands/index.js";
+import { assertUniqueCommands, findCommand, parseCommand } from "../src/router.js";
 import type { Command } from "../src/types.js";
 
 const prefixes = [".", "/"];
@@ -40,22 +41,49 @@ describe("parseCommand", () => {
 describe("findCommand", () => {
   const example: Command = {
     name: "expulsar",
-    aliases: ["kick"],
+    english: "kick",
+    short: ["k"],
     description: "saca a alguien",
     category: "grupo",
     run: () => {},
   };
   const registry = [example];
 
-  it("encuentra por nombre", () => {
+  it("encuentra por nombre en español", () => {
     expect(findCommand(registry, "expulsar")).toBe(example);
   });
 
-  it("encuentra por alias", () => {
+  it("encuentra por nombre en inglés", () => {
     expect(findCommand(registry, "kick")).toBe(example);
+  });
+
+  it("encuentra por abreviatura", () => {
+    expect(findCommand(registry, "k")).toBe(example);
+  });
+
+  it("no distingue mayúsculas", () => {
+    expect(findCommand(registry, "KICK")).toBe(example);
   });
 
   it("devuelve undefined si no existe", () => {
     expect(findCommand(registry, "inexistente")).toBeUndefined();
+  });
+});
+
+describe("registro de comandos", () => {
+  it("no tiene alias duplicados", () => {
+    expect(() => assertUniqueCommands(commands)).not.toThrow();
+  });
+
+  it("detecta un alias duplicado", () => {
+    const a: Command = { name: "uno", english: "one", category: "info", description: "", run: () => {} };
+    const b: Command = { name: "dos", english: "two", short: ["one"], category: "info", description: "", run: () => {} };
+    expect(() => assertUniqueCommands([a, b])).toThrow(/duplicado/);
+  });
+
+  it("todos los comandos tienen nombre en inglés distinto o igual al español", () => {
+    for (const command of commands) {
+      expect(command.english.length).toBeGreaterThan(1);
+    }
   });
 });

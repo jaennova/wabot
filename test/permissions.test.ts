@@ -57,6 +57,7 @@ describe("isGroupAdmin", () => {
 describe("checkAccess", () => {
   const adminCommand: Command = {
     name: "expulsar",
+    english: "kick",
     description: "x",
     category: "grupo",
     groupOnly: true,

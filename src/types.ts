@@ -1,6 +1,7 @@
 import type { GroupMetadata, WAMessage, WASocket } from "baileys";
+import type { Store } from "./store.js";
 
-export type CommandCategory = "info" | "grupo" | "moderacion" | "stickers";
+export type CommandCategory = "info" | "grupo" | "moderacion" | "stickers" | "utilidad";
 
 export interface CommandContext {
   sock: WASocket;
@@ -16,14 +17,19 @@ export interface CommandContext {
   command: string;
   prefix: string;
   commands: readonly Command[];
+  store: Store;
   reply: (text: string) => Promise<unknown>;
   /** Deja rastro en el log de acciones (queda en data/actions.log). */
   log: (message: string, data?: Record<string, unknown>) => void;
 }
 
 export interface Command {
+  /** Nombre canónico, en español. */
   name: string;
-  aliases?: readonly string[];
+  /** Equivalente en inglés. */
+  english: string;
+  /** Abreviaturas para lo que más se usa. */
+  short?: readonly string[];
   description: string;
   usage?: string;
   category: CommandCategory;

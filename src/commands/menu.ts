@@ -1,23 +1,36 @@
 import type { Command, CommandCategory } from "../types.js";
 
-const categoryOrder: readonly CommandCategory[] = ["info", "grupo", "moderacion", "stickers"];
+const categories: readonly CommandCategory[] = ["info", "grupo", "moderacion", "stickers", "utilidad"];
 
-const categoryLabel: Record<CommandCategory, string> = {
+const labels: Record<CommandCategory, string> = {
   info: "Información",
   grupo: "Grupos",
   moderacion: "Moderación",
   stickers: "Stickers",
+  utilidad: "Utilidades",
 };
 
 export const menu: Command = {
   name: "menu",
-  aliases: ["help", "ayuda"],
-  description: "Muestra los comandos disponibles",
+  english: "help",
+  short: ["h"],
+  description: "Muestra los comandos",
+  usage: "[categoría]",
   category: "info",
-  run: async ({ reply, commands, prefix, isGroup }) => {
+  run: async ({ reply, commands, prefix, isGroup, args }) => {
+    const filter = (args[0] ?? "").toLowerCase();
+    const selected = filter
+      ? categories.filter((category) => category === filter || labels[category].toLowerCase().startsWith(filter))
+      : categories;
+
+    if (selected.length === 0) {
+      await reply(`No conozco esa categoría. Probá: ${categories.join(", ")}.`);
+      return;
+    }
+
     const lines: string[] = ["*Comandos*", ""];
 
-    for (const category of categoryOrder) {
+    for (const category of selected) {
       const items = commands
         .filter((command) => command.category === category)
         .filter((command) => isGroup || !command.groupOnly)
@@ -25,10 +38,14 @@ export const menu: Command = {
 
       if (items.length === 0) continue;
 
-      lines.push(`*${categoryLabel[category]}*`);
+      lines.push(`*${labels[category]}*`);
       for (const command of items) {
+        const aliases = [command.english, ...(command.short ?? [])]
+          .filter((alias) => alias !== command.name)
+          .map((alias) => `${prefix}${alias}`)
+          .join(", ");
         const usage = command.usage ? ` ${command.usage}` : "";
-        lines.push(`• ${prefix}${command.name}${usage} — ${command.description}`);
+        lines.push(`• ${prefix}${command.name}${aliases ? ` (${aliases})` : ""}${usage} — ${command.description}`);
       }
       lines.push("");
     }
