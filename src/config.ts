@@ -1,0 +1,24 @@
+import "dotenv/config";
+
+const digitsOnly = (value: string | undefined): string => (value ?? "").replace(/\D/g, "");
+
+const prefixes = (process.env.PREFIX ?? ".,/")
+  .split(",")
+  .map((prefix) => prefix.trim())
+  .filter(Boolean);
+
+const ownerNumber = digitsOnly(process.env.OWNER_NUMBER);
+const pairingNumber = digitsOnly(process.env.PAIRING_NUMBER ?? process.env.OWNER_NUMBER);
+
+export const config = {
+  botName: process.env.BOT_NAME ?? "wabot",
+  ownerNumber,
+  pairingNumber,
+  prefixes: prefixes.length > 0 ? prefixes : ["."],
+  sessionDir: process.env.SESSION_DIR ?? "auth",
+  dataDir: process.env.DATA_DIR ?? "data",
+  logLevel: process.env.LOG_LEVEL ?? "info",
+} as const;
+
+/** Con 8 dígitos o más se usa código de vinculación; si no, QR. */
+export const usePairingCode = pairingNumber.length >= 8;

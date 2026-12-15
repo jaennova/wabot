@@ -1,0 +1,49 @@
+import { getContentType, jidNormalizedUser, type WAMessage } from "baileys";
+import type { proto } from "baileys";
+
+export const onlyDigits = (value: string | null | undefined): string => (value ?? "").replace(/\D/g, "");
+
+export const phoneJid = (number: string): string => `${onlyDigits(number)}@s.whatsapp.net`;
+
+export const isGroupJid = (jid: string): boolean => jid.endsWith("@g.us");
+
+/**
+ * Baileys v7 puede entregar al autor como @lid o como @s.whatsapp.net.
+ * Devolvemos todas las formas conocidas para que la comparación de permisos
+ * funcione sin importar cuál use WhatsApp en ese grupo.
+ */
+export function senderIds(msg: WAMessage): Set<string> {
+  const ids = new Set<string>();
+  const candidates = [msg.key.participant, msg.key.participantAlt, msg.key.remoteJid];
+
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+    ids.add(candidate);
+    ids.add(jidNormalizedUser(candidate));
+  }
+
+  return ids;
+}
+
+/** contextInfo del mensaje, sin importar de qué tipo sea (texto, imagen, sticker...). */
+export function contextInfoOf(msg: WAMessage): proto.IContextInfo | undefined {
+  if (!msg.message) return undefined;
+  const type = getContentType(msg.message);
+  if (!type) return undefined;
+  const content = msg.message[type] as { contextInfo?: proto.IContextInfo } | undefined;
+  return content?.contextInfo ?? undefined;
+}
+
+export function textOf(msg: WAMessage): string | null {
+  if (!msg.message) return null;
+  const type = getContentType(msg.message);
+  if (!type) return null;
+
+  if (type === "conversation") {
+    return typeof msg.message.conversation === "string" ? msg.message.conversation : null;
+  }
+
+  const content = msg.message[type] as { text?: unknown; caption?: unknown } | undefined;
+  const value = content?.text ?? content?.caption;
+  return typeof value === "string" ? value : null;
+}
