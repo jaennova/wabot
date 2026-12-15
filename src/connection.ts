@@ -10,6 +10,8 @@ import {
 import pino from "pino";
 import qrcode from "qrcode-terminal";
 import { config, usePairingCode } from "./config.js";
+import { audit } from "./audit.js";
+import { invalidateGroup } from "./groups.js";
 import { logger } from "./logger.js";
 import type { ParticipantUpdate } from "./participants.js";
 
@@ -59,10 +61,18 @@ export async function startConnection(handlers: ConnectionHandlers): Promise<voi
   });
 
   sock.ev.on("group-participants.update", async (update) => {
+    invalidateGroup(update.id);
     try {
       await handlers.onParticipants(sock, update);
     } catch (error) {
       logger.error("error en evento de participantes:", error instanceof Error ? error.message : error);
+    }
+  });
+
+  // Cambios de nombre, descripción o ajustes del grupo invalidan la metadata cacheada.
+  sock.ev.on("groups.update", (updates) => {
+    for (const update of updates) {
+      if (update.id) invalidateGroup(update.id);
     }
   });
 
@@ -71,31 +81,38 @@ export async function startConnection(handlers: ConnectionHandlers): Promise<voi
   sock.ev.on("connection.update", async (update) => {
     const { connection, lastDisconnect, qr } = update;
 
+    // El QR llega cuando el socket ya está listo para autenticar; recién ahí
+    // se puede pedir el código de vinculación. Pedirlo antes falla.
     if (qr) {
-      logger.info("Escaneá este QR desde WhatsApp > Dispositivos vinculados:");
-      qrcode.generate(qr, { small: true });
-    }
+      const wantsCode = usePairingCode && !sock.authState.creds.registered;
 
-    if (connection === "connecting" && usePairingCode && !sock.authState.creds.registered && !pairingRequested) {
-      pairingRequested = true;
-      try {
-        const code = await sock.requestPairingCode(config.pairingNumber);
-        logger.info(`Código de vinculación: ${code.slice(0, 4)}-${code.slice(4)}`);
-        logger.info("WhatsApp > Dispositivos vinculados > Vincular con número de teléfono");
-      } catch (error) {
-        pairingRequested = false;
-        logger.warn("no pude pedir el código de vinculación, uso QR:", error instanceof Error ? error.message : error);
+      if (!wantsCode) {
+        logger.info("Escaneá este QR desde WhatsApp > Dispositivos vinculados:");
+        qrcode.generate(qr, { small: true });
+      } else if (!pairingRequested) {
+        pairingRequested = true;
+        try {
+          const code = await sock.requestPairingCode(config.pairingNumber);
+          logger.info(`Código de vinculación: ${code.slice(0, 4)}-${code.slice(4)}`);
+          logger.info("WhatsApp > Dispositivos vinculados > Vincular con número de teléfono");
+        } catch (error) {
+          pairingRequested = false;
+          logger.warn("no pude pedir el código, uso QR:", error instanceof Error ? error.message : error);
+          qrcode.generate(qr, { small: true });
+        }
       }
     }
 
     if (connection === "open") {
       attempts = 0;
       logger.info(`conectado como ${sock.user?.id ?? "desconocido"}`);
+      audit({ kind: "connection", status: "open", user: sock.user?.id ?? "desconocido" });
     }
 
     if (connection !== "close" || shuttingDown) return;
 
     const statusCode = (lastDisconnect?.error as { output?: { statusCode?: number } } | undefined)?.output?.statusCode;
+    audit({ kind: "connection", status: "close", code: statusCode ?? "sin código" });
 
     if (statusCode === DisconnectReason.loggedOut) {
       logger.error("la sesión se cerró desde el teléfono. Borrá la carpeta de sesión y volvé a vincular.");

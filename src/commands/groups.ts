@@ -35,6 +35,8 @@ async function apply(
   const ok = results.filter((result) => result.status === "200").length;
   const failed = results.filter((result) => result.status !== "200");
 
+  ctx.log(done, { ok, failed: failed.length, action });
+
   const lines = [`${done}: ${ok}/${results.length}`];
   if (failed.length > 0) {
     lines.push(`Fallaron ${failed.length} (${[...new Set(failed.map((f) => f.status))].join(", ")})`);

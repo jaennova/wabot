@@ -8,7 +8,9 @@ const prefixes = (process.env.PREFIX ?? ".,/")
   .filter(Boolean);
 
 const ownerNumber = digitsOnly(process.env.OWNER_NUMBER);
-const pairingNumber = digitsOnly(process.env.PAIRING_NUMBER ?? process.env.OWNER_NUMBER);
+// Un PAIRING_NUMBER vacío (o solo espacios) tiene que caer en el owner,
+// no anular la vinculación por código.
+const pairingNumber = digitsOnly(process.env.PAIRING_NUMBER?.trim() || process.env.OWNER_NUMBER);
 
 export const config = {
   botName: process.env.BOT_NAME ?? "wabot",

@@ -17,6 +17,8 @@ export interface CommandContext {
   prefix: string;
   commands: readonly Command[];
   reply: (text: string) => Promise<unknown>;
+  /** Deja rastro en el log de acciones (queda en data/actions.log). */
+  log: (message: string, data?: Record<string, unknown>) => void;
 }
 
 export interface Command {

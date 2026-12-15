@@ -34,8 +34,7 @@ export function contextInfoOf(msg: WAMessage): proto.IContextInfo | undefined {
   return content?.contextInfo ?? undefined;
 }
 
-export function textOf(msg: WAMessage): string | null {
-  if (!msg.message) return null;
+export function textOf(msg: WAMessage): string | null {  if (!msg.message) return null;
   const type = getContentType(msg.message);
   if (!type) return null;
 
@@ -46,4 +45,13 @@ export function textOf(msg: WAMessage): string | null {
   const content = msg.message[type] as { text?: unknown; caption?: unknown } | undefined;
   const value = content?.text ?? content?.caption;
   return typeof value === "string" ? value : null;
+}
+
+/** Nombre corto y estable para el log: +56911111111 si hay teléfono. */
+export function formatUser(ids: Iterable<string>): string {
+  const all = [...ids];
+  const phone = all.find((id) => id.endsWith("@s.whatsapp.net"));
+  if (phone) return `+${onlyDigits(phone)}`;
+  const first = all[0];
+  return first ? (first.split("@")[0] ?? first) : "desconocido";
 }

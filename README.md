@@ -75,6 +75,21 @@ Para expulsar: respondé a un mensaje o mencioná a la persona con `.expulsar`.
 Los comandos de grupo necesitan que quien los usa sea admin; los que modifican
 el grupo necesitan además que el bot sea admin.
 
+## Log de acciones
+
+Todo lo relevante queda en consola y en `data/actions.log` (una línea JSON por
+evento, rota a `actions.log.1` al pasar 1 MB):
+
+```
+23:21:53 INFO  [wabot] command command=expulsar user=+527445288511 chat=120363...@g.us args=@56911111111
+23:21:53 INFO  [wabot] action command=expulsar user=+527445288511 chat=120363...@g.us message=Expulsados ok=1 failed=0
+23:21:53 INFO  [wabot] participants action=entró chat=120363...@g.us users=+56911111111
+```
+
+Se registran: comandos ejecutados, comandos denegados (con el motivo), resultado
+de acciones sobre participantes, entradas y salidas del grupo, bienvenidas,
+conexión y desconexión, y errores.
+
 ## Estructura
 
 ```
