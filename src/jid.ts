@@ -34,7 +34,8 @@ export function contextInfoOf(msg: WAMessage): proto.IContextInfo | undefined {
   return content?.contextInfo ?? undefined;
 }
 
-export function textOf(msg: WAMessage): string | null {  if (!msg.message) return null;
+export function textOf(msg: WAMessage): string | null {
+  if (!msg.message) return null;
   const type = getContentType(msg.message);
   if (!type) return null;
 

@@ -20,6 +20,8 @@ export const config = {
   sessionDir: process.env.SESSION_DIR ?? "auth",
   dataDir: process.env.DATA_DIR ?? "data",
   logLevel: process.env.LOG_LEVEL ?? "info",
+  stickerPack: process.env.STICKER_PACK?.trim() || process.env.BOT_NAME || "wabot",
+  stickerAuthor: process.env.STICKER_AUTHOR?.trim() || "wabot",
 } as const;
 
 /** Con 8 dígitos o más se usa código de vinculación; si no, QR. */

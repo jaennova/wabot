@@ -89,6 +89,12 @@ cerrar/abrir, `.w` advertir).
 | `.warns` | `.warns` | `.ws` | Muestra las advertencias |
 | `.warnlimit` | `.warnlimit` | `.wl` | Límite antes de expulsar (1-10) |
 | `.anticall` | `.anticall` | `.ac` | Rechaza llamadas (dueño) |
+| `.sticker` | `.sticker` | `.s` | Imagen, video o gif → sticker |
+| `.take` | `.take` | `.t` | Cambia pack y autor de un sticker |
+| `.toimg` | `.toimage` | `.ti` | Sticker → imagen PNG |
+| `.emojimix` | `.emojimix` | `.em` | Combina dos emojis en un sticker |
+| `.attp` | `.attp` | `.at` | Texto → sticker animado |
+| `.pack` | `.pack` | `.pk` | `save <nombre>`, `list`, `del <nombre>` o `<nombre>` |
 
 Los comandos de grupo necesitan que quien los usa sea admin; los que modifican
 el grupo necesitan además que el bot sea admin.
@@ -127,6 +133,21 @@ local del servidor: revisá que la zona horaria sea la tuya (`TZ` en `.env`).
 .horario off
 ```
 
+## Stickers
+
+- `.s` funciona respondiendo a una imagen/video/gif o mandando la imagen con
+  `.s` como pie de foto. Los stickers animados necesitan `ffmpeg` en el `PATH`
+  (o `FFMPEG_PATH` en `.env`).
+- `.take Pack | Autor` responde a un sticker y lo reenvía firmado. El pack y
+  autor por defecto salen de `STICKER_PACK` y `STICKER_AUTHOR`.
+- `.ti` convierte un sticker respondido en PNG (primer cuadro si es animado).
+- `.em` descarga los emojis de Twemoji (necesita internet) y los pega lado a
+  lado en un sticker.
+- `.at Hola` genera un sticker animado de 12 cuadros con `ffmpeg`.
+- `.pk save favoritos` (admin, respondiendo a un sticker), `.pk favoritos`
+  envía hasta 10 y `.pk del favoritos` borra el pack. Los packs se guardan en
+  `data/packs/<chat>/<pack>/` y son por grupo (máximo 30 stickers por pack).
+
 ## Log de acciones
 
 Todo lo relevante queda en consola y en `data/actions.log` (una línea JSON por
@@ -160,6 +181,10 @@ src/
   template.ts     plantillas de bienvenida/despedida
   schedule.ts     cálculos de horario (puro)
   scheduler.ts    tarea que aplica el horario cada 30 s
+  media.ts        localizar y descargar media propia o citada
+  stickers.ts     crear stickers, metadatos, emojimix, toimg
+  textsticker.ts  sticker animado de texto con ffmpeg
+  packs.ts        packs de stickers por grupo en disco
   participants.ts bienvenida / despedida
   commands/       un archivo por familia de comandos
 ```
@@ -181,7 +206,7 @@ array de `src/commands/index.ts`. Las flags (`adminOnly`, `botAdmin`,
 
 - ~~Sprint 1: base, grupos y moderación~~ (hecho)
 - ~~Sprint 2: bienvenida/despedida con plantilla, reglas, horario, rotar enlace~~ (hecho)
-- **Sprint 3**: stickers (imagen/video), take, toimg, emojimix, attp, packs
+- ~~Sprint 3: stickers (imagen/video), take, toimg, emojimix, attp, packs~~ (hecho)
 - **Sprint 4**: recordatorio, stats, logs, backup, qr, clima, traducir, encuesta
 - **Sprint 5**: IA, operación (reiniciar/apagar, healthcheck), deploy
 
