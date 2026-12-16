@@ -219,13 +219,27 @@ src/
   weather.ts      clima (Open-Meteo)
   participants.ts bienvenida / despedida / alertas de grupo
   commands/       un archivo por familia de comandos
+    index.ts      registro agrupado por categoría
+    categories.ts fuente única de categorías para el menú
+    registry.ts   validación de categoría y alias al arrancar
+    README.md     cómo agregar, cambiar o quitar comandos
 ```
 
-### Agregar un comando
+### Agregar, cambiar o quitar un comando
 
-Creá un archivo en `src/commands/`, exportá un objeto `Command` y sumalo al
-array de `src/commands/index.ts`. Las flags (`adminOnly`, `botAdmin`,
-`groupOnly`, `ownerOnly`) las aplica el handler antes de llamar a `run`.
+El registro está en `src/commands/index.ts`, agrupado por categoría. Para agregar
+un comando: creá el objeto `Command` en su archivo, importalo y sumalo al array
+de su categoría. Para quitarlo, borrá esa línea. El menú y la validación de
+alias se actualizan solos.
+
+La guía completa, con ejemplo y flags de permisos, está en
+[`src/commands/README.md`](src/commands/README.md). Antes de commitear:
+
+```bash
+npm run check
+```
+
+Eso corre typecheck, lint y tests (incluye el registro real de comandos).
 
 ## Configuración por grupo
 

@@ -1,37 +1,5 @@
-import type { Command, CommandCategory } from "../types.js";
-
-interface CategoryInfo {
-  id: CommandCategory;
-  label: string;
-  emoji: string;
-  keywords: readonly string[];
-}
-
-const categories: readonly CategoryInfo[] = [
-  { id: "info", label: "Información", emoji: "ℹ️", keywords: ["info", "informacion", "information"] },
-  { id: "grupo", label: "Grupos", emoji: "👥", keywords: ["grupo", "grupos", "group", "groups"] },
-  { id: "moderacion", label: "Moderación", emoji: "🛡️", keywords: ["moderacion", "moderation", "mod"] },
-  { id: "stickers", label: "Stickers", emoji: "🎨", keywords: ["stickers", "sticker", "figuritas"] },
-  { id: "utilidad", label: "Utilidades", emoji: "🧰", keywords: ["utilidad", "utilidades", "utility", "utiles"] },
-];
-
-function normalize(value: string): string {
-  return value
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .trim();
-}
-
-function selectCategories(filter: string): CategoryInfo[] {
-  if (!filter) return [...categories];
-  const needle = normalize(filter);
-  return categories.filter(
-    (category) =>
-      normalize(category.label).startsWith(needle) ||
-      category.keywords.some((keyword) => keyword.startsWith(needle)),
-  );
-}
+import type { Command } from "../types.js";
+import { COMMAND_CATEGORIES, selectCategories } from "./categories.js";
 
 export interface MenuOptions {
   commands: readonly Command[];
@@ -80,7 +48,11 @@ export function renderMenu(options: MenuOptions): string | null {
     notes.push("_Los comandos de grupo aparecen solo dentro de un grupo._");
   }
   if (selected.length > 1) {
-    notes.push(`💡 _Filtrá con_ \`${options.prefix}menu <categoría>\`: ${categories.map((category) => `\`${category.id}\``).join(" · ")}`);
+    notes.push(
+      `💡 _Filtrá con_ \`${options.prefix}menu <categoría>\`: ${COMMAND_CATEGORIES.map(
+        (category) => `\`${category.id}\``,
+      ).join(" · ")}`,
+    );
   } else {
     notes.push(`💡 _Quitá el filtro con_ \`${options.prefix}menu\` _para ver todo._`);
   }
@@ -107,7 +79,7 @@ export const menu: Command = {
     });
 
     if (!body) {
-      const options = categories.map((category) => `\`${category.id}\``).join(", ");
+      const options = COMMAND_CATEGORIES.map((category) => `\`${category.id}\``).join(", ");
       await reply(`No conozco esa categoría. Probá: ${options}.`);
       return;
     }
