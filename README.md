@@ -95,6 +95,15 @@ cerrar/abrir, `.w` advertir).
 | `.emojimix` | `.emojimix` | `.em` | Combina dos emojis en un sticker |
 | `.attp` | `.attp` | `.at` | Texto → sticker animado |
 | `.pack` | `.pack` | `.pk` | `save <nombre>`, `list`, `del <nombre>` o `<nombre>` |
+| `.recordatorio` | `.reminder` | `.rec` | `10m texto`, `list`, `del <id>` |
+| `.estadisticas` | `.stats` | `.ss` | Resumen del log de acciones |
+| `.logs` | `.logs` | `.lg` | Últimas líneas del log (dueño) |
+| `.backup` | `.backup` | `.bk` | Manda `settings.json` al privado del dueño |
+| `.qr` | `.qr` | `.q` | Genera un QR en imagen |
+| `.clima` | `.weather` | `.cl` | Clima actual de una ciudad (Open-Meteo) |
+| `.traducir` | `.translate` | `.tr` | Traduce texto o mensaje respondido |
+| `.encuesta` | `.poll` | `.enc` | Encuesta nativa `pregunta \| op1 \| op2` |
+| `.alertas` | `.alerts` | `.av` | Avisos privados al dueño `on\|off` |
 
 Los comandos de grupo necesitan que quien los usa sea admin; los que modifican
 el grupo necesitan además que el bot sea admin.
@@ -148,6 +157,24 @@ local del servidor: revisá que la zona horaria sea la tuya (`TZ` en `.env`).
   envía hasta 10 y `.pk del favoritos` borra el pack. Los packs se guardan en
   `data/packs/<chat>/<pack>/` y son por grupo (máximo 30 stickers por pack).
 
+## Utilidades y alertas
+
+- `.rec 15m sacar la ropa` programa un aviso persistente en `settings.json`;
+  el scheduler lo envía cada 30 s como máximo y menciona a quien lo pidió si es
+  un grupo. `.rec list` y `.rec del <id>` lo administran.
+- `.ss` lee `data/actions.log` y cuenta comandos, acciones, denegados y errores.
+- `.lg [n]` manda las últimas `n` entradas (10 por defecto, máx. 30) solo al dueño.
+- `.bk` primero hace `flush()` y manda el JSON al privado del dueño; si falla
+  lo manda al chat actual.
+- `.q texto` usa `qrcode` para generar un PNG.
+- `.cl ciudad` consulta Open-Meteo (geocoding + forecast, sin API key).
+- `.tr [idioma] texto` o respondiendo a un mensaje; si no ponés idioma usa
+  inglés. Usa el endpoint público de Google Translate.
+- `.enc Pregunta | Opción 1 | Opción 2` manda una encuesta nativa de WhatsApp.
+- `.av on|off` prende o apaga los avisos al dueño. Con alertas activas manda un
+  privado cuando alguien entra o sale del grupo, cuando la moderación borra o
+  expulsa, y cuando el bot se reconecta después de una caída.
+
 ## Log de acciones
 
 Todo lo relevante queda en consola y en `data/actions.log` (una línea JSON por
@@ -185,7 +212,12 @@ src/
   stickers.ts     crear stickers, metadatos, emojimix, toimg
   textsticker.ts  sticker animado de texto con ffmpeg
   packs.ts        packs de stickers por grupo en disco
-  participants.ts bienvenida / despedida
+  reminders.ts    duración de recordatorios y entrega de vencidos
+  alerts.ts       aviso por privado al dueño
+  stats.ts        resumen y formato del log de acciones
+  translate.ts    traducción (Google público)
+  weather.ts      clima (Open-Meteo)
+  participants.ts bienvenida / despedida / alertas de grupo
   commands/       un archivo por familia de comandos
 ```
 
@@ -199,16 +231,17 @@ array de `src/commands/index.ts`. Las flags (`adminOnly`, `botAdmin`,
 
 `data/settings.json` guarda por grupo: `welcome`, `welcomeText`, `farewell`,
 `farewellText`, `rules`, `schedule`, `antilink`, `antiflood`, `antibadword`,
-`badwords`, `warnLimit` y las advertencias por usuario. En `global`: `mode` y
-`anticall`.
+`badwords`, `warnLimit` y las advertencias por usuario. En `global`: `mode`,
+`anticall` y `alerts`. En `reminders`: lista de recordatorios pendientes.
 
 ## Sprints
 
 - ~~Sprint 1: base, grupos y moderación~~ (hecho)
 - ~~Sprint 2: bienvenida/despedida con plantilla, reglas, horario, rotar enlace~~ (hecho)
 - ~~Sprint 3: stickers (imagen/video), take, toimg, emojimix, attp, packs~~ (hecho)
-- **Sprint 4**: recordatorio, stats, logs, backup, qr, clima, traducir, encuesta
-- **Sprint 5**: IA, operación (reiniciar/apagar, healthcheck), deploy
+- ~~Sprint 4: recordatorio, stats, logs, backup, qr, clima, traducir, encuesta, alertas~~ (hecho)
+- **Sprint 5**: IA (`.ia`, moderación semántica, transcripción), operación
+  (`.reiniciar`, `.apagar`, healthcheck) y deploy
 
 ## Deploy
 

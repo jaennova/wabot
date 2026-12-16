@@ -1,4 +1,5 @@
 import type { GroupMetadata, WAMessage, WASocket } from "baileys";
+import { notifyOwner } from "./alerts.js";
 import { audit } from "./audit.js";
 import { invalidateGroup } from "./groups.js";
 import { isGroupAdmin, isOwner } from "./permissions.js";
@@ -122,6 +123,12 @@ export async function moderate(input: ModerationInput): Promise<boolean> {
         mentions: [userId],
       });
       audit({ kind: "action", command: "moderacion", chat: jid, user: userId, result: "expulsado" });
+      await notifyOwner(
+        sock,
+        store,
+        `🛡️ *Moderación en ${group.subject ?? "el grupo"}*\n> Usuario: ${mention}\n> Motivo: ${reasons.join(", ")}\n> Resultado: expulsado (${settings.warnLimit} advertencias)`,
+        log,
+      );
     } catch (error) {
       log.warn("no pude expulsar:", error instanceof Error ? error.message : error);
     }
@@ -132,6 +139,12 @@ export async function moderate(input: ModerationInput): Promise<boolean> {
     text: `${mention} ${reasons.join(", ")}. Advertencia ${total}/${settings.warnLimit}.`,
     mentions: [userId],
   });
+  await notifyOwner(
+    sock,
+    store,
+    `🛡️ *Moderación en ${group.subject ?? "el grupo"}*\n> Usuario: ${mention}\n> Motivo: ${reasons.join(", ")}\n> Advertencia: ${total}/${settings.warnLimit}`,
+    log,
+  );
 
   return true;
 }

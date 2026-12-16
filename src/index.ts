@@ -1,4 +1,5 @@
 import { audit } from "./audit.js";
+import { notifyOwner } from "./alerts.js";
 import { commands } from "./commands/index.js";
 import { config } from "./config.js";
 import { activeSocket, shutdown, startConnection } from "./connection.js";
@@ -67,6 +68,15 @@ async function main(): Promise<void> {
       });
     },
     onParticipants: (sock, update) => handleParticipants(sock, update, store, log),
+    onReconnected: async (sock) => {
+      audit({ kind: "connection", status: "reconnected", user: sock.user?.id ?? "desconocido" });
+      await notifyOwner(
+        sock,
+        store,
+        "🔌 *Alerta de conexión*\n> El bot se reconectó después de una desconexión.",
+        log,
+      );
+    },
     onCall: async (sock, calls) => {
       if (!store.global().anticall) return;
       for (const call of calls) {

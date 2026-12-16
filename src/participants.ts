@@ -1,4 +1,5 @@
 import type { GroupParticipant, ParticipantAction, WASocket } from "baileys";
+import { notifyOwner } from "./alerts.js";
 import { audit } from "./audit.js";
 import { groupMetadata, invalidateGroup } from "./groups.js";
 import { onlyDigits } from "./jid.js";
@@ -46,11 +47,23 @@ export async function handleParticipants(
   const settings = store.group(update.id);
   const announceWelcome = update.action === "add" && settings.welcome;
   const announceFarewell = update.action === "remove" && settings.farewell;
-  if (!announceWelcome && !announceFarewell) return;
+  const alertChange = store.global().alerts && (update.action === "add" || update.action === "remove");
+  if (!announceWelcome && !announceFarewell && !alertChange) return;
 
   const group = await groupMetadata(sock, update.id, true);
   const subject = group?.subject ?? "el grupo";
   const members = group?.participants.length ?? 0;
+
+  if (alertChange) {
+    await notifyOwner(
+      sock,
+      store,
+      `🔔 *Alerta de grupo*\n> ${actionLabel[update.action]} ${update.participants.map(phone).join(", ")}\n> Grupo: *${subject}*`,
+      log,
+    );
+  }
+
+  if (!announceWelcome && !announceFarewell) return;
 
   const template = announceWelcome
     ? (settings.welcomeText ?? defaultWelcome)

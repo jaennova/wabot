@@ -25,6 +25,20 @@ export function senderIds(msg: WAMessage): Set<string> {
   return ids;
 }
 
+function extractText(message: proto.IMessage | null | undefined): string | null {
+  if (!message) return null;
+  const type = getContentType(message);
+  if (!type) return null;
+
+  if (type === "conversation") {
+    return typeof message.conversation === "string" ? message.conversation : null;
+  }
+
+  const content = message[type] as { text?: unknown; caption?: unknown } | undefined;
+  const value = content?.text ?? content?.caption;
+  return typeof value === "string" ? value : null;
+}
+
 /** contextInfo del mensaje, sin importar de qué tipo sea (texto, imagen, sticker...). */
 export function contextInfoOf(msg: WAMessage): proto.IContextInfo | undefined {
   if (!msg.message) return undefined;
@@ -35,17 +49,12 @@ export function contextInfoOf(msg: WAMessage): proto.IContextInfo | undefined {
 }
 
 export function textOf(msg: WAMessage): string | null {
-  if (!msg.message) return null;
-  const type = getContentType(msg.message);
-  if (!type) return null;
+  return extractText(msg.message);
+}
 
-  if (type === "conversation") {
-    return typeof msg.message.conversation === "string" ? msg.message.conversation : null;
-  }
-
-  const content = msg.message[type] as { text?: unknown; caption?: unknown } | undefined;
-  const value = content?.text ?? content?.caption;
-  return typeof value === "string" ? value : null;
+/** Texto del mensaje citado, útil para comandos que responden a algo. */
+export function quotedTextOf(msg: WAMessage): string | null {
+  return extractText(contextInfoOf(msg)?.quotedMessage);
 }
 
 /** Nombre corto y estable para el log: +56911111111 si hay teléfono. */

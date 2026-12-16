@@ -2,6 +2,7 @@ import type { WASocket } from "baileys";
 import { audit } from "./audit.js";
 import { invalidateGroup } from "./groups.js";
 import type { Logger } from "./logger.js";
+import { deliverDueReminders } from "./reminders.js";
 import { isClosedAt, minutesOfDay, parseTime } from "./schedule.js";
 import type { Store } from "./store.js";
 
@@ -36,35 +37,44 @@ export function startScheduler(
 ): () => void {
   const applied = new Map<string, "closed" | "open">();
   const failures = new Map<string, number>();
+  let running = false;
 
   const tick = async (): Promise<void> => {
-    const sock = getSocket();
-    if (!sock?.user) return;
+    if (running) return;
+    running = true;
+    try {
+      const sock = getSocket();
+      if (!sock?.user) return;
 
-    const now = minutesOfDay(new Date());
+      await deliverDueReminders(sock, store, log);
 
-    for (const [jid, settings] of store.entries()) {
-      if (!settings.schedule) continue;
+      const now = minutesOfDay(new Date());
 
-      const action = nextScheduleAction(settings.schedule, now, applied.get(jid));
-      if (!action) continue;
+      for (const [jid, settings] of store.entries()) {
+        if (!settings.schedule) continue;
 
-      const failureKey = `${jid}|${action}`;
-      const failedAt = failures.get(failureKey) ?? 0;
-      if (Date.now() - failedAt < FAILURE_COOLDOWN_MS) continue;
+        const action = nextScheduleAction(settings.schedule, now, applied.get(jid));
+        if (!action) continue;
 
-      try {
-        await sock.groupSettingUpdate(jid, action === "close" ? "announcement" : "not_announcement");
-        invalidateGroup(jid);
-        applied.set(jid, action === "close" ? "closed" : "open");
-        failures.delete(failureKey);
-        audit({ kind: "action", command: "horario", chat: jid, result: action === "close" ? "cerrado" : "abierto" });
-      } catch (error) {
-        failures.set(failureKey, Date.now());
-        const reason = error instanceof Error ? error.message : String(error);
-        log.warn(`no pude aplicar el horario en ${jid}:`, reason);
-        audit({ kind: "error", where: "horario", chat: jid, reason });
+        const failureKey = `${jid}|${action}`;
+        const failedAt = failures.get(failureKey) ?? 0;
+        if (Date.now() - failedAt < FAILURE_COOLDOWN_MS) continue;
+
+        try {
+          await sock.groupSettingUpdate(jid, action === "close" ? "announcement" : "not_announcement");
+          invalidateGroup(jid);
+          applied.set(jid, action === "close" ? "closed" : "open");
+          failures.delete(failureKey);
+          audit({ kind: "action", command: "horario", chat: jid, result: action === "close" ? "cerrado" : "abierto" });
+        } catch (error) {
+          failures.set(failureKey, Date.now());
+          const reason = error instanceof Error ? error.message : String(error);
+          log.warn(`no pude aplicar el horario en ${jid}:`, reason);
+          audit({ kind: "error", where: "horario", chat: jid, reason });
+        }
       }
+    } finally {
+      running = false;
     }
   };
 

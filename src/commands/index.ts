@@ -28,6 +28,7 @@ import {
 import { ping } from "./ping.js";
 import { status } from "./status.js";
 import { attp, emojiMix, pack, sticker, take, toImg } from "./stickers.js";
+import { alerts, backup, logs, poll, qr, reminder, stats, translate, weather } from "./util.js";
 import { farewell, rules, schedule, welcome } from "./welcome.js";
 
 export const commands: readonly Command[] = [
@@ -65,4 +66,13 @@ export const commands: readonly Command[] = [
   emojiMix,
   attp,
   pack,
+  reminder,
+  stats,
+  logs,
+  backup,
+  qr,
+  weather,
+  translate,
+  poll,
+  alerts,
 ];

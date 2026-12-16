@@ -23,6 +23,18 @@ export type BotMode = "public" | "admin" | "private";
 export interface GlobalSettings {
   mode: BotMode;
   anticall: boolean;
+  /** Avisos por privado al dueño (entradas, moderación, reconexión). */
+  alerts: boolean;
+}
+
+export interface Reminder {
+  id: string;
+  chat: string;
+  /** Quién lo pidió, para mencionarlo en grupos. */
+  user?: string;
+  text: string;
+  /** Marca de tiempo (ms) en la que hay que enviarlo. */
+  at: number;
 }
 
 const emptyGroup = (): GroupSettings => ({
@@ -36,11 +48,12 @@ const emptyGroup = (): GroupSettings => ({
   warnings: {},
 });
 
-const emptyGlobal = (): GlobalSettings => ({ mode: "public", anticall: false });
+const emptyGlobal = (): GlobalSettings => ({ mode: "public", anticall: false, alerts: true });
 
 interface FileShape {
   groups?: Record<string, Partial<GroupSettings>>;
   global?: Partial<GlobalSettings>;
+  reminders?: Reminder[];
 }
 
 /**
@@ -50,6 +63,7 @@ interface FileShape {
 export class Store {
   private readonly groups = new Map<string, GroupSettings>();
   private globalSettings: GlobalSettings = emptyGlobal();
+  private reminderList: Reminder[] = [];
   private readonly path: string;
   private timer: NodeJS.Timeout | undefined;
 
@@ -71,6 +85,15 @@ export class Store {
         });
       }
       this.globalSettings = { ...emptyGlobal(), ...data.global };
+      this.reminderList = Array.isArray(data.reminders)
+        ? data.reminders.filter(
+            (item): item is Reminder =>
+              typeof item?.id === "string" &&
+              typeof item.chat === "string" &&
+              typeof item.text === "string" &&
+              typeof item.at === "number",
+          )
+        : [];
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     }
@@ -90,6 +113,23 @@ export class Store {
 
   entries(): [string, GroupSettings][] {
     return [...this.groups.entries()];
+  }
+
+  reminders(): readonly Reminder[] {
+    return this.reminderList;
+  }
+
+  async addReminder(reminder: Reminder): Promise<void> {
+    this.reminderList.push(reminder);
+    this.scheduleFlush();
+  }
+
+  async removeReminder(id: string): Promise<boolean> {
+    const before = this.reminderList.length;
+    this.reminderList = this.reminderList.filter((reminder) => reminder.id !== id);
+    if (this.reminderList.length === before) return false;
+    this.scheduleFlush();
+    return true;
   }
 
   async updateGroup(jid: string, patch: Partial<GroupSettings>): Promise<GroupSettings> {
@@ -137,6 +177,7 @@ export class Store {
     const payload = {
       global: this.globalSettings,
       groups: Object.fromEntries(this.groups),
+      reminders: this.reminderList,
     };
     await mkdir(this.dir, { recursive: true });
     await writeFile(tmp, JSON.stringify(payload, null, 2), "utf8");

@@ -20,12 +20,15 @@ export interface ConnectionHandlers {
   onMessage: (sock: WASocket, msg: WAMessage) => Promise<void>;
   onParticipants: (sock: WASocket, update: ParticipantUpdate) => Promise<void>;
   onCall: (sock: WASocket, calls: WACallEvent[]) => Promise<void>;
+  /** Se llama cuando el bot vuelve a conectarse después de una desconexión. */
+  onReconnected?: (sock: WASocket) => Promise<void>;
 }
 
 const MAX_BACKOFF_MS = 30_000;
 
 let shuttingDown = false;
 let attempts = 0;
+let hasConnected = false;
 let active: WASocket | undefined;
 
 export function shutdown(): void {
@@ -120,8 +123,17 @@ export async function startConnection(handlers: ConnectionHandlers): Promise<voi
 
     if (connection === "open") {
       attempts = 0;
+      const reconnected = hasConnected;
+      hasConnected = true;
       logger.info(`conectado como ${sock.user?.id ?? "desconocido"}`);
       audit({ kind: "connection", status: "open", user: sock.user?.id ?? "desconocido" });
+      if (reconnected && handlers.onReconnected) {
+        try {
+          await handlers.onReconnected(sock);
+        } catch (error) {
+          logger.warn("error en aviso de reconexión:", error instanceof Error ? error.message : error);
+        }
+      }
     }
 
     if (connection !== "close" || shuttingDown) return;

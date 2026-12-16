@@ -32,9 +32,9 @@ describe("Store", () => {
     });
   });
 
-  it("arranca en modo public sin anticall", async () => {
+  it("arranca en modo public sin anticall y con alertas", async () => {
     const { store } = await makeStore();
-    expect(store.global()).toEqual({ mode: "public", anticall: false });
+    expect(store.global()).toEqual({ mode: "public", anticall: false, alerts: true });
   });
 
   it("persiste cambios entre instancias", async () => {
@@ -57,7 +57,37 @@ describe("Store", () => {
     expect(settings.rules).toBe("No links");
     expect(settings.schedule).toEqual({ close: "23:00", open: "08:00" });
     expect(settings.warnings["56911111111@s.whatsapp.net"]).toBe(1);
-    expect(reloaded.global()).toEqual({ mode: "admin", anticall: true });
+    expect(reloaded.global()).toEqual({ mode: "admin", anticall: true, alerts: true });
+  });
+
+  it("persiste y borra recordatorios", async () => {
+    const { store, dir } = await makeStore();
+    await store.addReminder({ id: "abc123", chat: "g@g.us", user: "u@s.whatsapp.net", text: "pagar", at: 1_000 });
+    await store.addReminder({ id: "def456", chat: "g@g.us", text: "llamar", at: 2_000 });
+    await store.flush();
+
+    const reloaded = new Store(dir);
+    await reloaded.load();
+    expect(reloaded.reminders()).toHaveLength(2);
+    expect(reloaded.reminders()[0]).toMatchObject({ id: "abc123", text: "pagar", at: 1_000 });
+
+    expect(await reloaded.removeReminder("abc123")).toBe(true);
+    expect(await reloaded.removeReminder("no-existe")).toBe(false);
+    expect(reloaded.reminders().map((item) => item.id)).toEqual(["def456"]);
+  });
+
+  it("ignora recordatorios corruptos en el archivo", async () => {
+    const { dir } = await makeStore();
+    const { writeFile } = await import("node:fs/promises");
+    await writeFile(
+      join(dir, "settings.json"),
+      JSON.stringify({ reminders: [{ id: "ok", chat: "g@g.us", text: "hola", at: 5 }, { id: 3 }] }),
+    );
+
+    const reloaded = new Store(dir);
+    await reloaded.load();
+    expect(reloaded.reminders()).toHaveLength(1);
+    expect(reloaded.global().alerts).toBe(true);
   });
 
   it("migra un archivo viejo sin los campos nuevos", async () => {

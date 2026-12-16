@@ -66,23 +66,26 @@ export function renderMenu(options: MenuOptions): string | null {
     for (const command of items) {
       const aliases = [command.english, ...(command.short ?? [])]
         .filter((alias) => alias.toLowerCase() !== command.name.toLowerCase())
-        .map((alias) => `\`${options.prefix}${alias}\``)
+        .map((alias) => `${options.prefix}${alias}`)
         .join(" · ");
-      const usage = command.usage ? ` \`${command.usage}\`` : "";
-      const aliasPart = aliases ? ` (${aliases})` : "";
-      lines.push(`┃ ▸ *${options.prefix}${command.name}*${aliasPart} — ${command.description}${usage}`);
+      const usage = command.usage ? ` _${command.usage}_` : "";
+      const aliasPart = aliases ? ` _(${aliases})_` : "";
+      lines.push(`┃ ▸ \`${options.prefix}${command.name}\`${aliasPart} — ${command.description}${usage}`);
     }
     lines.push("┗━━━━━━━━━━━━━━━━━━━━", "");
   }
 
+  const notes: string[] = [];
   if (!options.isGroup) {
-    lines.push("_Los comandos de grupo aparecen solo dentro de un grupo._", "");
+    notes.push("_Los comandos de grupo aparecen solo dentro de un grupo._");
+  }
+  if (selected.length > 1) {
+    notes.push(`💡 _Filtrá con_ \`${options.prefix}menu <categoría>\`: ${categories.map((category) => `\`${category.id}\``).join(" · ")}`);
+  } else {
+    notes.push(`💡 _Quitá el filtro con_ \`${options.prefix}menu\` _para ver todo._`);
   }
 
-  if (selected.length > 1) {
-    const filters = categories.map((category) => category.id).join(", ");
-    lines.push(`_Filtrá con_ \`${options.prefix}menu <categoría>\`: ${filters}`);
-  }
+  lines.push(notes.map((note) => `> ${note}`).join("\n"));
 
   return lines.join("\n").trim();
 }

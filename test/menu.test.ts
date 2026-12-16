@@ -12,16 +12,16 @@ describe("renderMenu", () => {
     expect(text).toContain("*INFORMACIÓN*");
     expect(text).toContain("*MODERACIÓN*");
     expect(text).toContain("*STICKERS*");
-    expect(text).toContain("*.menu*");
-    expect(text).toContain("`.help`");
-    expect(text).toContain("`.h`");
-    expect(text).toContain("`.s`");
+    expect(text).toContain("`.menu`");
+    expect(text).toContain("_(.help · .h)_");
+    expect(text).toContain("_(.s)_");
+    expect(text).toContain("> 💡");
   });
 
   it("oculta los comandos de grupo en privado", () => {
     const text = renderMenu({ ...base, isGroup: false })!;
-    expect(text).not.toContain("*.expulsar*");
-    expect(text).toContain("*.menu*");
+    expect(text).not.toContain("`.expulsar`");
+    expect(text).toContain("`.menu`");
     expect(text).toContain("solo dentro de un grupo");
   });
 
@@ -43,6 +43,6 @@ describe("renderMenu", () => {
 
   it("no repite el nombre canónico en los alias", () => {
     const text = renderMenu({ ...base, filter: "stickers" })!;
-    expect(text).toContain("▸ *.sticker* (`.s`)");
+    expect(text).toContain("▸ `.sticker` _(.s)_");
   });
 });
