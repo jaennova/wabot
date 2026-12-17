@@ -2,7 +2,14 @@ import { Sticker, StickerTypes } from "wa-sticker-formatter";
 import { config } from "../config.js";
 import { downloadMedia, resolveMedia } from "../media.js";
 import { deletePack, listPacks, loadPack, saveStickerToPack } from "../packs.js";
-import { makeSticker, mixEmojis, readStickerMeta, splitEmojis, stickerToImage } from "../stickers.js";
+import {
+  extractAudio,
+  makeSticker,
+  mixEmojis,
+  readStickerMeta,
+  splitEmojis,
+  stickerToImage,
+} from "../stickers.js";
 import { makeAnimatedTextSticker } from "../textsticker.js";
 import type { Command, CommandContext } from "../types.js";
 
@@ -36,6 +43,51 @@ export const sticker: Command = {
     const output = await makeSticker(raw, defaultMeta);
     await sendSticker(ctx, output);
     ctx.log("sticker creado", { kind: target.kind, bytes: output.sticker.length, animated: output.isAnimated });
+  },
+};
+
+export const stickerWithAudio: Command = {
+  name: "stickerconaudio",
+  english: "soundsticker",
+  short: ["sa"],
+  description: "Convierte un video en sticker animado con su audio",
+  usage: "<video propio o respondido>",
+  category: "stickers",
+  run: async (ctx) => {
+    const target = resolveMedia(ctx.msg);
+    if (!target || target.kind !== "video") {
+      await ctx.reply("Respondé a un video (o mandalo con este comando de pie de foto).");
+      return;
+    }
+
+    const raw = await downloadMedia(ctx.sock, target);
+    try {
+      const [output, sound] = await Promise.all([makeSticker(raw, defaultMeta), extractAudio(raw)]);
+      await ctx.sock.sendMessage(
+        ctx.jid,
+        {
+          sticker: output.sticker,
+          isAnimated: output.isAnimated,
+          width: output.width,
+          height: output.height,
+          sound,
+        },
+        { quoted: ctx.msg },
+      );
+      ctx.log("sticker con audio creado", {
+        bytes: output.sticker.length,
+        soundBytes: sound.length,
+        animated: output.isAnimated,
+      });
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      ctx.log("no pude crear sticker con audio", { reason });
+      await ctx.reply(
+        reason === "el video no tiene audio"
+          ? "Ese video no tiene audio: para un sticker normal usá `.sticker`."
+          : "No pude crear el sticker con audio. Revisá que el video tenga sonido y que ffmpeg esté instalado.",
+      );
+    }
   },
 };
 

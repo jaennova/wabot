@@ -90,6 +90,7 @@ cerrar/abrir, `.w` advertir).
 | `.warnlimit` | `.warnlimit` | `.wl` | Límite antes de expulsar (1-10) |
 | `.anticall` | `.anticall` | `.ac` | Rechaza llamadas (dueño) |
 | `.sticker` | `.sticker` | `.s` | Imagen, video o gif → sticker |
+| `.stickerconaudio` | `.soundsticker` | `.sa` | Video → sticker animado con su audio |
 | `.take` | `.take` | `.t` | Cambia pack y autor de un sticker |
 | `.toimg` | `.toimage` | `.ti` | Sticker → imagen PNG |
 | `.emojimix` | `.emojimix` | `.em` | Combina dos emojis en un sticker |
@@ -147,6 +148,10 @@ local del servidor: revisá que la zona horaria sea la tuya (`TZ` en `.env`).
 - `.s` funciona respondiendo a una imagen/video/gif o mandando la imagen con
   `.s` como pie de foto. Los stickers animados necesitan `ffmpeg` en el `PATH`
   (o `FFMPEG_PATH` en `.env`).
+- `.sa` (`.soundsticker`) toma un video propio o respondido, arma el sticker
+  animado y le adjunta su audio como Ogg Opus (hasta 30 s, límite de WhatsApp).
+  WhatsApp muestra el sticker con sonido en clientes actuales; en versiones
+  viejas se ve el sticker sin audio. Si el video no tiene sonido, usa `.s`.
 - `.take Pack | Autor` responde a un sticker y lo reenvía firmado. El pack y
   autor por defecto salen de `STICKER_PACK` y `STICKER_AUTHOR`.
 - `.ti` convierte un sticker respondido en PNG (primer cuadro si es animado).
@@ -209,7 +214,7 @@ src/
   schedule.ts     cálculos de horario (puro)
   scheduler.ts    tarea que aplica el horario cada 30 s
   media.ts        localizar y descargar media propia o citada
-  stickers.ts     crear stickers, metadatos, emojimix, toimg
+  stickers.ts     crear stickers, audio, metadatos, emojimix, toimg
   textsticker.ts  sticker animado de texto con ffmpeg
   packs.ts        packs de stickers por grupo en disco
   reminders.ts    duración de recordatorios y entrega de vencidos

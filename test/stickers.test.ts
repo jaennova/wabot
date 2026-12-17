@@ -1,11 +1,51 @@
+import { execFile } from "node:child_process";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { promisify } from "node:util";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { makeSticker, readStickerMeta, splitEmojis, stickerToImage } from "../src/stickers.js";
+import { extractAudio, makeSticker, readStickerMeta, splitEmojis, stickerToImage } from "../src/stickers.js";
+
+const run = promisify(execFile);
 
 async function redPng(): Promise<Buffer> {
   return sharp({ create: { width: 120, height: 80, channels: 4, background: { r: 255, g: 0, b: 0, alpha: 1 } } })
     .png()
     .toBuffer();
+}
+
+async function sampleVideo(withAudio: boolean): Promise<Buffer> {
+  const dir = await mkdtemp(join(tmpdir(), "wabot-video-test-"));
+  try {
+    const output = join(dir, "clip.mp4");
+    const ffmpeg = process.env.FFMPEG_PATH?.trim() || "ffmpeg";
+    const audioInputs = withAudio ? ["-f", "lavfi", "-i", "sine=frequency=440:duration=1", "-shortest"] : [];
+    await run(
+      ffmpeg,
+      [
+        "-y",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-f",
+        "lavfi",
+        "-i",
+        "color=c=red:s=64x64:d=1",
+        ...audioInputs,
+        "-c:v",
+        "libx264",
+        "-pix_fmt",
+        "yuv420p",
+        ...(withAudio ? ["-c:a", "aac"] : []),
+        output,
+      ],
+      { maxBuffer: 10_000_000 },
+    );
+    return readFile(output);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 }
 
 describe("stickers", () => {
@@ -28,6 +68,17 @@ describe("stickers", () => {
     const meta = await sharp(png).metadata();
     expect(meta.format).toBe("png");
   });
+
+  it("extrae el audio del video como Ogg Opus", async () => {
+    const audio = await extractAudio(await sampleVideo(true));
+    expect(audio.subarray(0, 4).toString("latin1")).toBe("OggS");
+    expect(audio.subarray(0, 512).includes("OpusHead")).toBe(true);
+    expect(audio.length).toBeLessThan(1_000_000);
+  }, 20_000);
+
+  it("avisa si el video no tiene audio", async () => {
+    await expect(extractAudio(await sampleVideo(false))).rejects.toThrow(/no tiene audio/);
+  }, 20_000);
 });
 
 describe("splitEmojis", () => {

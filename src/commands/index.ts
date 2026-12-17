@@ -28,7 +28,7 @@ import {
 import { ping } from "./ping.js";
 import { defineCommands } from "./registry.js";
 import { status } from "./status.js";
-import { attp, emojiMix, pack, sticker, take, toImg } from "./stickers.js";
+import { attp, emojiMix, pack, sticker, stickerWithAudio, take, toImg } from "./stickers.js";
 import { alerts, backup, logs, poll, qr, reminder, stats, translate, weather } from "./util.js";
 import { farewell, rules, schedule, welcome } from "./welcome.js";
 
@@ -74,7 +74,7 @@ const moderationCommands: readonly Command[] = [
   anticall,
 ];
 
-const stickerCommands: readonly Command[] = [sticker, take, toImg, emojiMix, attp, pack];
+const stickerCommands: readonly Command[] = [sticker, stickerWithAudio, take, toImg, emojiMix, attp, pack];
 
 const utilityCommands: readonly Command[] = [reminder, stats, logs, backup, qr, weather, translate, poll];
 

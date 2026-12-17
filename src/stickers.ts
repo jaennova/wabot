@@ -1,5 +1,17 @@
+import { execFile } from "node:child_process";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { promisify } from "node:util";
 import { Sticker, StickerTypes, extractMetadata } from "wa-sticker-formatter";
 import sharp from "sharp";
+
+const run = promisify(execFile);
+
+/** Límites de WhatsApp Web para el audio de un sticker (Baileys sticker-sound). */
+const MAX_SOUND_BYTES = 1_000_000;
+const MAX_SOUND_SECONDS = 30;
+const SOUND_BITRATE = "48k";
 
 export interface StickerMeta {
   pack: string;
@@ -39,6 +51,67 @@ export async function readStickerMeta(buffer: Buffer): Promise<Partial<StickerMe
 /** Convierte un sticker WebP en PNG (primer cuadro si es animado). */
 export async function stickerToImage(buffer: Buffer): Promise<Buffer> {
   return sharp(buffer).png().toBuffer();
+}
+
+/**
+ * Extrae el audio de un video a Ogg Opus (el formato que WhatsApp Web acepta
+ * para stickers con sonido). Recorta a 30 s y lo deja mono a 48 kbps para que
+ * entren los 30 s en el límite de 1 MB.
+ */
+export async function extractAudio(video: Buffer, seconds = MAX_SOUND_SECONDS): Promise<Buffer> {
+  const dir = await mkdtemp(join(tmpdir(), "wabot-sound-"));
+  try {
+    const input = join(dir, "input");
+    const output = join(dir, "sound.ogg");
+    await writeFile(input, video);
+
+    const ffmpeg = process.env.FFMPEG_PATH?.trim() || "ffmpeg";
+    try {
+      await run(
+        ffmpeg,
+        [
+          "-y",
+          "-hide_banner",
+          "-loglevel",
+          "error",
+          "-i",
+          input,
+          "-map",
+          "0:a:0",
+          "-t",
+          String(Math.min(MAX_SOUND_SECONDS, Math.max(1, seconds))),
+          "-vn",
+          "-sn",
+          "-dn",
+          "-c:a",
+          "libopus",
+          "-b:a",
+          SOUND_BITRATE,
+          "-ac",
+          "1",
+          "-ar",
+          "48000",
+          "-application",
+          "audio",
+          output,
+        ],
+        { maxBuffer: 10_000_000 },
+      );
+    } catch (error) {
+      const stderr = (error as { stderr?: unknown }).stderr;
+      if (typeof stderr === "string" && /matches no streams|does not contain any stream/i.test(stderr)) {
+        throw new Error("el video no tiene audio", { cause: error });
+      }
+      throw error;
+    }
+
+    const audio = await readFile(output);
+    if (audio.length === 0) throw new Error("el video no tiene audio");
+    if (audio.length > MAX_SOUND_BYTES) throw new Error("el audio supera el límite de 1 MB de WhatsApp");
+    return audio;
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 }
 
 /** Devuelve 1 o 2 emojis escritos juntos o separados por espacios. */
