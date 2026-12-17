@@ -24,20 +24,23 @@ interface VideoProfile {
 }
 
 /**
- * Perfiles de codificación probados en orden. Primero priorizamos calidad por
- * cuadro y suavidad; si el sticker pasa de 1 MB bajamos fps/calidad hasta que
- * entre. Así evitamos que el sticker quede pixelado por bajar calidad de golpe.
+ * Perfiles de codificación probados en orden. La pixelación se nota mucho más
+ * que una animación algo más lenta, así que primero mantenemos calidad alta
+ * (94) y bajamos fps solo lo necesario para entrar en 1 MB. Recién si ni a
+ * 6 fps entra, bajamos la calidad.
  */
 const VIDEO_PROFILES: readonly VideoProfile[] = [
-  { fps: 12, quality: 86 },
-  { fps: 12, quality: 78 },
-  { fps: 10, quality: 80 },
-  { fps: 10, quality: 72 },
-  { fps: 10, quality: 64 },
-  { fps: 8, quality: 70 },
-  { fps: 8, quality: 58 },
-  { fps: 8, quality: 45 },
-  { fps: 8, quality: 30 },
+  { fps: 12, quality: 94 },
+  { fps: 10, quality: 94 },
+  { fps: 8, quality: 94 },
+  { fps: 6, quality: 94 },
+  { fps: 6, quality: 88 },
+  { fps: 6, quality: 80 },
+  { fps: 4, quality: 90 },
+  { fps: 4, quality: 82 },
+  { fps: 4, quality: 72 },
+  { fps: 4, quality: 60 },
+  { fps: 2, quality: 70 },
 ];
 
 function ffmpegBin(): string {
@@ -187,13 +190,11 @@ async function makeVideoSticker(video: Buffer, meta: StickerMeta): Promise<Stick
       const profile = VIDEO_PROFILES[index]!;
       await encodeVideo(input, output, profile, hdrFilter);
       const candidate = await exif.add(await readFile(output));
-      if (!best || candidate.length < best.length) best = candidate;
       if (candidate.length <= limit) {
         best = candidate;
         break;
       }
-      const ratio = candidate.length / limit;
-      index += ratio > 2.5 ? 3 : ratio > 1.35 ? 2 : 1;
+      index += 1;
     }
 
     if (!best) throw new Error("no pude codificar el video como sticker");
