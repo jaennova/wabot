@@ -31,7 +31,7 @@ async function sampleVideo(withAudio: boolean): Promise<Buffer> {
         "-f",
         "lavfi",
         "-i",
-        "color=c=red:s=64x64:d=1",
+        "testsrc2=size=640x360:rate=12:duration=1",
         ...audioInputs,
         "-c:v",
         "libx264",
@@ -68,6 +68,15 @@ describe("stickers", () => {
     const meta = await sharp(png).metadata();
     expect(meta.format).toBe("png");
   });
+
+  it("convierte un video en sticker animado dentro de 512 px", async () => {
+    const output = await makeSticker(await sampleVideo(true), { pack: "Video", author: "wabot" });
+    expect(output.isAnimated).toBe(true);
+    expect(output.width).toBe(512);
+    expect(output.height).toBeLessThanOrEqual(512);
+    expect(output.sticker.length).toBeLessThanOrEqual(1_000_000);
+    expect(await readStickerMeta(output.sticker)).toEqual({ pack: "Video", author: "wabot" });
+  }, 20_000);
 
   it("extrae el audio del video como Ogg Opus", async () => {
     const audio = await extractAudio(await sampleVideo(true));

@@ -147,7 +147,9 @@ local del servidor: revisá que la zona horaria sea la tuya (`TZ` en `.env`).
 
 - `.s` funciona respondiendo a una imagen/video/gif o mandando la imagen con
   `.s` como pie de foto. Los stickers animados necesitan `ffmpeg` en el `PATH`
-  (o `FFMPEG_PATH` en `.env`).
+  (o `FFMPEG_PATH` en `.env`). Los videos se escalan a 512 px con bordes pares,
+  se codifican con calidad alta y, si superan 1 MB, bajan fps/calidad lo justo
+  para entrar. Los videos HDR se convierten a SDR para que no salgan lavados.
 - `.sa` (`.soundsticker`) toma un video propio o respondido, arma el sticker
   animado y le adjunta su audio como Ogg Opus (hasta 30 s, límite de WhatsApp).
   WhatsApp muestra el sticker con sonido en clientes actuales; en versiones
