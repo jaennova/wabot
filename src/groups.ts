@@ -25,6 +25,12 @@ export function invalidateGroup(jid: string): void {
   cache.delete(jid);
 }
 
+/** Campo `group` para los logs; se omite si no conocemos el nombre del grupo. */
+export function groupLog(group: { subject?: string | null } | undefined): { group?: string } {
+  const subject = group?.subject?.trim();
+  return subject ? { group: subject } : {};
+}
+
 export function clearGroupCache(): void {
   cache.clear();
 }

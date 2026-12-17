@@ -1,5 +1,6 @@
 import type { WASocket } from "baileys";
 import { audit } from "./audit.js";
+import { groupLog, groupMetadata } from "./groups.js";
 import type { Logger } from "./logger.js";
 import type { Store } from "./store.js";
 
@@ -53,6 +54,7 @@ export async function deliverDueReminders(sock: WASocket, store: Store, log: Log
 
   for (const reminder of due) {
     const inGroup = reminder.chat.endsWith("@g.us");
+    const groupInfo = inGroup ? groupLog(await groupMetadata(sock, reminder.chat)) : {};
     const mention = reminder.user && inGroup ? `@${reminder.user.split("@")[0]} ` : "";
     const quote = reminder.text
       .split("\n")
@@ -65,12 +67,19 @@ export async function deliverDueReminders(sock: WASocket, store: Store, log: Log
         text,
         mentions: mention && reminder.user ? [reminder.user] : [],
       });
-      audit({ kind: "action", command: "recordatorio", chat: reminder.chat, user: reminder.user, text: reminder.text });
+      audit({
+        kind: "action",
+        command: "recordatorio",
+        chat: reminder.chat,
+        ...groupInfo,
+        user: reminder.user,
+        text: reminder.text,
+      });
       sent += 1;
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
       log.warn("no pude enviar el recordatorio:", reason);
-      audit({ kind: "error", where: "recordatorio", chat: reminder.chat, reason });
+      audit({ kind: "error", where: "recordatorio", chat: reminder.chat, ...groupInfo, reason });
     }
 
     await store.removeReminder(reminder.id);

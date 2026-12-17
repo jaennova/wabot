@@ -86,4 +86,15 @@ describe("registro de comandos", () => {
       expect(command.english.length).toBeGreaterThan(1);
     }
   });
+
+  it("expulsar se invoca con .expulsar, .kick y .k", () => {
+    expect(findCommand(commands, "expulsar")?.name).toBe("expulsar");
+    expect(findCommand(commands, "kick")?.name).toBe("expulsar");
+    expect(findCommand(commands, "k")?.name).toBe("expulsar");
+    expect(findCommand(commands, "kick")).toMatchObject({
+      groupOnly: true,
+      adminOnly: true,
+      botAdmin: true,
+    });
+  });
 });

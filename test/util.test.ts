@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { groupLog } from "../src/groups.js";
 import { parseDuration } from "../src/reminders.js";
 import { formatLogLine, summarizeLog } from "../src/stats.js";
 import { languageName } from "../src/translate.js";
@@ -75,6 +76,32 @@ describe("formatLogLine", () => {
 
   it("deja intacta una línea inválida", () => {
     expect(formatLogLine("texto raro")).toBe("texto raro");
+  });
+
+  it("muestra el nombre del grupo cuando está en el log", () => {
+    const line = JSON.stringify({
+      at: "2026-01-01T10:00:00Z",
+      kind: "participants",
+      action: "entró",
+      chat: "120363@g.us",
+      group: "Club de Pruebas",
+      users: "+56911111111",
+    });
+    const formatted = formatLogLine(line);
+    expect(formatted).toContain("participants");
+    expect(formatted).toContain("group=Club de Pruebas");
+  });
+});
+
+describe("groupLog", () => {
+  it("devuelve el campo group si hay nombre", () => {
+    expect(groupLog({ subject: "  Mi Grupo  " })).toEqual({ group: "Mi Grupo" });
+  });
+
+  it("omite el campo si no hay metadata o nombre", () => {
+    expect(groupLog(undefined)).toEqual({});
+    expect(groupLog({})).toEqual({});
+    expect(groupLog({ subject: "   " })).toEqual({});
   });
 });
 

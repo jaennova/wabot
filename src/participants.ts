@@ -1,7 +1,7 @@
 import type { GroupParticipant, ParticipantAction, WASocket } from "baileys";
 import { notifyOwner } from "./alerts.js";
 import { audit } from "./audit.js";
-import { groupMetadata, invalidateGroup } from "./groups.js";
+import { groupLog, groupMetadata, invalidateGroup } from "./groups.js";
 import { onlyDigits } from "./jid.js";
 import type { Logger } from "./logger.js";
 import type { Store } from "./store.js";
@@ -36,11 +36,14 @@ export async function handleParticipants(
   log: Logger,
 ): Promise<void> {
   invalidateGroup(update.id);
+  const group = await groupMetadata(sock, update.id, true);
+  const groupInfo = groupLog(group);
 
   audit({
     kind: "participants",
     action: actionLabel[update.action],
     chat: update.id,
+    ...groupInfo,
     users: update.participants.map(phone).join(","),
   });
 
@@ -50,7 +53,6 @@ export async function handleParticipants(
   const alertChange = store.global().alerts && (update.action === "add" || update.action === "remove");
   if (!announceWelcome && !announceFarewell && !alertChange) return;
 
-  const group = await groupMetadata(sock, update.id, true);
   const subject = group?.subject ?? "el grupo";
   const members = group?.participants.length ?? 0;
 
@@ -79,6 +81,7 @@ export async function handleParticipants(
     audit({
       kind: announceWelcome ? "welcome" : "farewell",
       chat: update.id,
+      ...groupInfo,
       users: update.participants.map(phone).join(","),
     });
   } catch (error) {
@@ -87,6 +90,7 @@ export async function handleParticipants(
       kind: "error",
       where: announceWelcome ? "welcome" : "farewell",
       chat: update.id,
+      ...groupInfo,
       reason: error instanceof Error ? error.message : String(error),
     });
   }

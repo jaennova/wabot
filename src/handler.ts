@@ -1,6 +1,6 @@
 import type { GroupMetadata, WAMessage, WASocket } from "baileys";
 import { audit } from "./audit.js";
-import { groupMetadata } from "./groups.js";
+import { groupLog, groupMetadata } from "./groups.js";
 import { expandIdentities } from "./identity.js";
 import { formatUser, isGroupJid, senderIds, textOf } from "./jid.js";
 import type { Logger } from "./logger.js";
@@ -54,7 +54,7 @@ export async function handleMessage(input: HandleInput): Promise<void> {
     sock,
     [sock.user?.id, sock.user?.lid].filter((value): value is string => typeof value === "string"),
   );
-  const group = isGroup ? await groupMetadata(sock, jid) : undefined;
+  let group = isGroup ? await groupMetadata(sock, jid) : undefined;
   const reply = (body: string) => sock.sendMessage(jid, { text: body }, { quoted: msg });
   const user = formatUser(ids);
 
@@ -88,11 +88,11 @@ export async function handleMessage(input: HandleInput): Promise<void> {
 
   const mode = store.global().mode;
   if (mode === "private" && !permission.owner) {
-    audit({ kind: "denied", command: command.name, user, chat: jid, reason: "modo privado" });
+    audit({ kind: "denied", command: command.name, user, chat: jid, ...groupLog(group), reason: "modo privado" });
     return;
   }
   if (mode === "admin" && isGroup && !permission.owner && !permission.admin) {
-    audit({ kind: "denied", command: command.name, user, chat: jid, reason: "modo admin" });
+    audit({ kind: "denied", command: command.name, user, chat: jid, ...groupLog(group), reason: "modo admin" });
     return;
   }
 
@@ -103,7 +103,8 @@ export async function handleMessage(input: HandleInput): Promise<void> {
   // refrescamos una vez antes de negar.
   if (denial && isGroup && (command.adminOnly || command.botAdmin)) {
     const refreshed = await groupMetadata(sock, jid, true);
-    permission = evaluate(refreshed);
+    if (refreshed) group = refreshed;
+    permission = evaluate(group);
     denial = checkAccess(command, permission);
   }
 
@@ -114,12 +115,13 @@ export async function handleMessage(input: HandleInput): Promise<void> {
         command: command.name,
         user,
         chat: jid,
+        ...groupLog(group),
         reason: denial,
         admin: permission.admin,
         botAdmin: permission.botAdmin,
       });
       log.warn(
-        `denegado ${command.name} en ${jid} | sender=${[...ids].join(",")} | bot=${[...botIds].join(",")} ` +
+        `denegado ${command.name} en ${jid}${group?.subject ? ` (${group.subject})` : ""} | sender=${[...ids].join(",")} | bot=${[...botIds].join(",")} ` +
           `| admin=${permission.admin} botAdmin=${permission.botAdmin} | ${describe(group)}`,
       );
     }
@@ -134,6 +136,7 @@ export async function handleMessage(input: HandleInput): Promise<void> {
     command: command.name,
     user,
     chat: jid,
+    ...groupLog(group),
     ...(parsed.args.length > 0 ? { args: parsed.args.join(" ") } : {}),
   });
 
@@ -152,11 +155,12 @@ export async function handleMessage(input: HandleInput): Promise<void> {
       commands,
       store,
       reply,
-      log: (message, data) => audit({ kind: "action", command: command.name, user, chat: jid, message, ...data }),
+      log: (message, data) =>
+        audit({ kind: "action", command: command.name, user, chat: jid, ...groupLog(group), message, ...data }),
     });
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
-    audit({ kind: "error", command: command.name, user, chat: jid, reason });
+    audit({ kind: "error", command: command.name, user, chat: jid, ...groupLog(group), reason });
     await reply(`No pude completar ${command.name}. Revisá el log.`);
   }
 }

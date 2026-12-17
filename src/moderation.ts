@@ -1,7 +1,7 @@
 import type { GroupMetadata, WAMessage, WASocket } from "baileys";
 import { notifyOwner } from "./alerts.js";
 import { audit } from "./audit.js";
-import { invalidateGroup } from "./groups.js";
+import { groupLog, invalidateGroup } from "./groups.js";
 import { isGroupAdmin, isOwner } from "./permissions.js";
 import type { Logger } from "./logger.js";
 import type { GroupSettings, Store } from "./store.js";
@@ -63,6 +63,7 @@ export interface ModerationInput {
  */
 export async function moderate(input: ModerationInput): Promise<boolean> {
   const { sock, msg, jid, text, group, ids, botIds, ownerNumber, settings, store, log } = input;
+  const groupInfo = groupLog(group);
 
   if (isOwner(ids, ownerNumber) || isGroupAdmin(group, ids)) return false;
 
@@ -84,8 +85,8 @@ export async function moderate(input: ModerationInput): Promise<boolean> {
     const last = warnedNoAdmin.get(jid) ?? 0;
     if (Date.now() - last > 10 * 60_000) {
       warnedNoAdmin.set(jid, Date.now());
-      audit({ kind: "error", where: "moderacion", chat: jid, reason: "el bot no es admin, no puede borrar" });
-      log.warn(`moderación activa en ${jid} pero el bot no es admin`);
+      audit({ kind: "error", where: "moderacion", chat: jid, ...groupInfo, reason: "el bot no es admin, no puede borrar" });
+      log.warn(`moderación activa en ${jid}${group.subject ? ` (${group.subject})` : ""} pero el bot no es admin`);
     }
     return false;
   }
@@ -108,6 +109,7 @@ export async function moderate(input: ModerationInput): Promise<boolean> {
     kind: "action",
     command: "moderacion",
     chat: jid,
+    ...groupInfo,
     user: userId,
     reasons: reasons.join(", "),
     warnings: total,
@@ -122,7 +124,7 @@ export async function moderate(input: ModerationInput): Promise<boolean> {
         text: `${mention} fue expulsado por llegar a ${settings.warnLimit} advertencias.`,
         mentions: [userId],
       });
-      audit({ kind: "action", command: "moderacion", chat: jid, user: userId, result: "expulsado" });
+      audit({ kind: "action", command: "moderacion", chat: jid, ...groupInfo, user: userId, result: "expulsado" });
       await notifyOwner(
         sock,
         store,
