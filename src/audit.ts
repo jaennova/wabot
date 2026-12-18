@@ -3,6 +3,7 @@ import { appendFile, rename, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { config } from "./config.js";
 import { logger } from "./logger.js";
+import { formatAuditEvent } from "./logline.js";
 
 const MAX_BYTES = 1_000_000;
 const CHECK_EVERY = 50;
@@ -12,14 +13,6 @@ export type AuditKind = "command" | "action" | "denied" | "participants" | "welc
 export interface AuditEvent {
   kind: AuditKind;
   [key: string]: unknown;
-}
-
-function format(value: unknown): string {
-  if (value === undefined || value === null) return "-";
-  if (Array.isArray(value)) return value.join(",");
-  if (typeof value === "object") return JSON.stringify(value);
-  const text = String(value);
-  return /\s/.test(text) ? JSON.stringify(text) : text;
 }
 
 /**
@@ -46,11 +39,8 @@ function createAudit(dir: string): (event: AuditEvent) => void {
 
   return (event: AuditEvent): void => {
     const { kind, ...rest } = event;
-    const summary = Object.entries(rest)
-      .map(([key, value]) => `${key}=${format(value)}`)
-      .join(" ");
 
-    logger.info(summary ? `${kind} ${summary}` : kind);
+    logger.info(formatAuditEvent(event));
 
     const line = JSON.stringify({ at: new Date().toISOString(), kind, ...rest });
     // Encadenamos las escrituras para que el archivo quede en orden.

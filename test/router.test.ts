@@ -109,4 +109,17 @@ describe("registro de comandos", () => {
     expect(findCommand(commands, "backup")).toBeUndefined();
     expect(findCommand(commands, "bk")).toBeUndefined();
   });
+
+  it("video y audio aceptan sus alias", () => {
+    expect(findCommand(commands, "video")?.name).toBe("video");
+    expect(findCommand(commands, "v")?.name).toBe("video");
+    expect(findCommand(commands, "audio")?.name).toBe("audio");
+    expect(findCommand(commands, "a")?.name).toBe("audio");
+  });
+
+  it("ia responde a .ia, .ai y .chat", () => {
+    expect(findCommand(commands, "ia")?.name).toBe("ia");
+    expect(findCommand(commands, "ai")?.name).toBe("ia");
+    expect(findCommand(commands, "chat")?.name).toBe("ia");
+  });
 });

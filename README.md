@@ -11,6 +11,8 @@ datos, sin plugins: solo lo necesario.
 
 - Node 22 o superior
 - Un número secundario con WhatsApp
+- `ffmpeg` para stickers, notas de audio y conversión a MP3
+- `yt-dlp` para descargar videos y audio (YouTube, TikTok, Instagram, Facebook y más)
 
 ## Instalación
 
@@ -103,6 +105,9 @@ cerrar/abrir, `.w` advertir).
 | `.traducir` | `.translate` | `.tr` | Traduce texto o mensaje respondido |
 | `.encuesta` | `.poll` | `.enc` | Encuesta nativa `pregunta \| op1 \| op2` |
 | `.alertas` | `.alerts` | `.av` | Avisos privados al dueño `on\|off` |
+| `.video` | `.video` | `.v` | Descarga un video de YouTube, TikTok, Instagram, Facebook y más |
+| `.audio` | `.audio` | `.a` | Descarga el audio MP3 de un video o enlace |
+| `.ia` | `.ai` | `.chat` | Pregunta a una IA (`reset` borra la memoria) |
 
 Los comandos de grupo necesitan que quien los usa sea admin; los que modifican
 el grupo necesitan además que el bot sea admin.
@@ -177,6 +182,17 @@ local del servidor: revisa que la zona horaria sea la tuya (`TZ` en `.env`).
 - `.av on|off` prende o apaga los avisos al dueño. Con alertas activas manda un
   privado cuando alguien entra o sale del grupo, cuando la moderación borra o
   expulsa, y cuando el bot se reconecta después de una caída.
+- `.v <url>` descarga un video con `yt-dlp` (hasta 720p y 64 MB). Si supera
+  16 MB lo manda como archivo para evitar el límite de video de WhatsApp.
+  `.a <url>` extrae el audio en MP3 con `ffmpeg`. Funciona con enlaces
+  públicos de YouTube, TikTok, Instagram, Facebook y otros sitios que soporte
+  `yt-dlp`; el contenido privado puede necesitar cookies.
+- `.ia <pregunta>` consulta una IA usando Pollinations (sin API key). Recuerda
+  los últimos mensajes del chat y `.ia reset` borra esa memoria; si respondes a
+  un mensaje, lo usa como contexto. El plan gratuito permite una respuesta cada
+  45 segundos: con `AI_API_KEY` en `.env` se quita el límite. También puedes
+  apuntar `AI_API_URL` a un servidor local compatible con OpenAI (por ejemplo
+  Ollama en `http://127.0.0.1:11434/v1/chat/completions`).
 
 ## Log de acciones
 
@@ -184,10 +200,13 @@ Todo lo relevante queda en consola y en `data/actions.log` (una línea JSON por
 evento, rota a `actions.log.1` al pasar 1 MB):
 
 ```
-23:21:53 INFO  [wabot] command command=expulsar user=+527445288511 chat=120363...@g.us args=@56911111111
-23:21:53 INFO  [wabot] action command=expulsar user=+527445288511 chat=120363...@g.us message=Expulsados ok=1 failed=0
+23:21:53 INFO  [wabot] GRUPO=hola command=expulsar user=+527445288511 chat=120363...@g.us args=@56911111111
+23:21:53 INFO  [wabot] action GRUPO=hola command=expulsar user=+527445288511 chat=120363...@g.us message="Expulsados ok=1 failed=0"
 23:21:53 INFO  [wabot] participants action=entró chat=120363...@g.us users=+56911111111
 ```
+
+El nombre del grupo (`GRUPO=...`) va primero y en los comandos no se repite
+`command`: el campo `command=...` ya indica cuál se usó.
 
 Se registran: comandos ejecutados, comandos denegados (con el motivo), resultado
 de acciones sobre participantes, entradas y salidas del grupo, bienvenidas,
@@ -204,6 +223,9 @@ src/
   permissions.ts  dueño, admin del grupo, admin del bot
   moderation.ts   antilink, antiflood, antibadword
   audit.ts        log de acciones (consola + data/actions.log)
+  logline.ts      formato legible de las líneas de log
+  ai.ts           cliente de IA compatible con OpenAI
+  downloader.ts   descargas de video/audio con yt-dlp
   identity.ts     traducción lid <-> teléfono
   groups.ts       cache de metadata de grupo (60 s)
   jid.ts          identidades y extracción de texto
@@ -225,6 +247,8 @@ src/
     index.ts      registro agrupado por categoría
     categories.ts fuente única de categorías para el menú
     registry.ts   validación de categoría y alias al arrancar
+    downloads.ts  comandos .video y .audio
+    ai.ts         comando .ia con memoria por chat
     README.md     cómo agregar, cambiar o quitar comandos
 ```
 

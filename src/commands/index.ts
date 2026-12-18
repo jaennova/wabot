@@ -1,4 +1,6 @@
 import type { Command } from "../types.js";
+import { ai } from "./ai.js";
+import { audio, video } from "./downloads.js";
 import {
   add,
   close,
@@ -76,7 +78,18 @@ const moderationCommands: readonly Command[] = [
 
 const stickerCommands: readonly Command[] = [sticker, stickerWithAudio, take, toImg, attp, pack];
 
-const utilityCommands: readonly Command[] = [reminder, stats, logs, qr, weather, translate, poll];
+const utilityCommands: readonly Command[] = [
+  reminder,
+  stats,
+  logs,
+  qr,
+  weather,
+  translate,
+  poll,
+  video,
+  audio,
+  ai,
+];
 
 export const commands: readonly Command[] = defineCommands({
   info: infoCommands,

@@ -14,8 +14,9 @@ const utilityCommands = [reminder, ...];
 ## Agregar un comando
 
 1. Abre el archivo de la familia que corresponda (`groups.ts`, `moderation.ts`,
-   `stickers.ts`, `util.ts`, `welcome.ts`, `menu.ts`, `ping.ts`, `status.ts`) o
-   crea uno nuevo, por ejemplo `src/commands/encuestas.ts`.
+   `stickers.ts`, `util.ts`, `downloads.ts`, `ai.ts`, `welcome.ts`, `menu.ts`,
+   `ping.ts`, `status.ts`) o crea uno nuevo, por ejemplo
+   `src/commands/encuestas.ts`.
 2. Exporta el objeto:
 
 ```ts

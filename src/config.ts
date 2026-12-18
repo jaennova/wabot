@@ -22,6 +22,9 @@ export const config = {
   logLevel: process.env.LOG_LEVEL ?? "info",
   stickerPack: process.env.STICKER_PACK?.trim() || process.env.BOT_NAME || "wabot",
   stickerAuthor: process.env.STICKER_AUTHOR?.trim() || "wabot",
+  aiUrl: process.env.AI_API_URL?.trim() || "https://text.pollinations.ai/openai",
+  aiModel: process.env.AI_MODEL?.trim() || "openai-fast",
+  aiApiKey: process.env.AI_API_KEY?.trim() || "",
 } as const;
 
 /** Con 8 dígitos o más se usa código de vinculación; si no, QR. */
