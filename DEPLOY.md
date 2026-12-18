@@ -158,6 +158,11 @@ sudo systemctl enable --now wabot
 journalctl -u wabot -f
 ```
 
+## Alternativa en Android (Termux)
+
+Para correr el bot en el teléfono sin servidor, la rama `termux` trae
+instalador y menú de configuración. Ver [`TERMUX.md`](TERMUX.md).
+
 ## Notas
 
 - Amplify no sirve para este bot: Lambda no mantiene un proceso always-on ni

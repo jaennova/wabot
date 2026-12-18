@@ -71,6 +71,19 @@ defecto; la lista con comentarios está en `.env.example`.
   rutas de `ffmpeg`/`yt-dlp`, nivel de logs, etc.) ya tienen valores fijos
   pensados para funcionar sin ajustes.
 
+## Termux (Android)
+
+En la rama `termux` hay scripts para instalar todo lo necesario en el
+teléfono, configurar `.env` desde un menú y manejar el bot sin comandos
+técnicos. La guía completa está en [`TERMUX.md`](TERMUX.md):
+
+```bash
+pkg install -y git
+git clone --branch termux https://github.com/jaennova/wabot.git ~/wabot
+cd ~/wabot
+bash termux/menu.sh
+```
+
 ## Vincular
 
 ```bash
@@ -298,6 +311,10 @@ src/
     downloads.ts  comandos .video y .audio
     ai.ts         comando .ia con memoria por chat
     README.md     cómo agregar, cambiar o quitar comandos
+termux/
+  install.sh      instala paquetes de Termux y dependencias de Node
+  menu.sh         menú para configurar .env, iniciar, parar y ver logs
+TERMUX.md         guía para correr el bot en Android con Termux
 ```
 
 ### Agregar, cambiar o quitar un comando

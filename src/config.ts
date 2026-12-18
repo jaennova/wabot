@@ -43,9 +43,9 @@ const prefixes = (process.env.PREFIX ?? ".,/")
   .filter(Boolean);
 
 const ownerNumber = digitsOnly(process.env.OWNER_NUMBER);
-// Un PAIRING_NUMBER vacío (o solo espacios) tiene que caer en el owner,
-// no anular la vinculación por código.
-const pairingNumber = digitsOnly(process.env.PAIRING_NUMBER?.trim() || process.env.OWNER_NUMBER);
+// Si PAIRING_NUMBER queda vacío se usa el QR; con 8 dígitos o más se pide
+// código de vinculación para ese número.
+const pairingNumber = digitsOnly(process.env.PAIRING_NUMBER);
 const botName = trimmed(process.env.BOT_NAME) || "wabot";
 
 export const config = {
