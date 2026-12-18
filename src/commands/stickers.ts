@@ -11,6 +11,7 @@ import {
 import { makeAnimatedTextSticker } from "../textsticker.js";
 import type { Command, CommandContext } from "../types.js";
 
+const DATA_DIR = "data";
 const defaultMeta = { pack: config.stickerPack, author: config.stickerAuthor };
 
 const noMedia = "Responde a una imagen, video o gif (o envíala con el comando como pie de foto).";
@@ -179,7 +180,7 @@ export const pack: Command = {
     const lower = action.toLowerCase();
 
     if (!lower || lower === "list" || lower === "lista") {
-      const packs = await listPacks(config.dataDir, ctx.jid);
+      const packs = await listPacks(DATA_DIR, ctx.jid);
       await ctx.reply(
         packs.length > 0
           ? ["*Packs*", ...packs.map((item) => `• ${item.name} (${item.count})`)].join("\n")
@@ -202,7 +203,7 @@ export const pack: Command = {
 
       const raw = await downloadMedia(ctx.sock, target);
       try {
-        const saved = await saveStickerToPack(config.dataDir, ctx.jid, name, raw);
+        const saved = await saveStickerToPack(DATA_DIR, ctx.jid, name, raw);
         ctx.log("sticker guardado en pack", { pack: saved.slug, count: saved.count });
         await ctx.reply(`Guardado en *${saved.slug}* (${saved.count}).`);
       } catch (error) {
@@ -217,14 +218,14 @@ export const pack: Command = {
         await ctx.reply("Falta el nombre del pack.");
         return;
       }
-      const removed = await deletePack(config.dataDir, ctx.jid, name);
+      const removed = await deletePack(DATA_DIR, ctx.jid, name);
       ctx.log("pack borrado", { pack: name, existed: removed });
       await ctx.reply(removed ? "Pack borrado." : "Ese pack no existía.");
       return;
     }
 
     const name = ctx.args.join(" ").trim();
-    const stickers = await loadPack(config.dataDir, ctx.jid, name);
+    const stickers = await loadPack(DATA_DIR, ctx.jid, name);
     if (stickers.length === 0) {
       await ctx.reply(`No encontré el pack *${name}*.`);
       return;

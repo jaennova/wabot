@@ -1,7 +1,10 @@
 # Cómo agregar, cambiar o quitar un comando
 
 Todos los comandos son objetos `Command` (`src/types.ts`). El registro está en
-`src/commands/index.ts`, agrupado por categoría:
+`src/commands/index.ts`, agrupado por categoría. El `ENFOQUE` de `.env`
+(`grupos`, `personal` o `empresa`) filtra qué categorías quedan activas; los
+comandos se registran igual y la disponibilidad está en
+`src/commands/availability.ts`.
 
 ```ts
 const infoCommands = [menu, ping, status, mode, alerts];

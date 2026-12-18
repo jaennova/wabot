@@ -2,7 +2,6 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { config } from "../src/config.js";
 import { Store } from "../src/store.js";
 
 const dirs: string[] = [];
@@ -28,7 +27,7 @@ describe("Store", () => {
       antiflood: false,
       antibadword: false,
       badwords: [],
-      warnLimit: config.defaultWarnLimit,
+      warnLimit: 3,
       warnings: {},
     });
   });
@@ -104,7 +103,7 @@ describe("Store", () => {
     expect(reloaded.group("g@g.us")).toMatchObject({
       welcome: true,
       antilink: true,
-      warnLimit: config.defaultWarnLimit,
+      warnLimit: 3,
       badwords: [],
     });
     expect(reloaded.group("g@g.us").schedule).toBeUndefined();
@@ -133,7 +132,7 @@ describe("Store", () => {
     const raw = await readFile(join(dir, "settings.json"), "utf8");
     expect(JSON.parse(raw)).toMatchObject({
       global: { mode: "public", anticall: false },
-      groups: { "g@g.us": { antilink: true, warnLimit: config.defaultWarnLimit } },
+      groups: { "g@g.us": { antilink: true, warnLimit: 3 } },
     });
   });
 });

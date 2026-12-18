@@ -1,7 +1,7 @@
 # wabot
 
-Bot de WhatsApp para administrar grupos, sobre Baileys. Sin panel, sin base de
-datos, sin plugins: solo lo necesario.
+Bot de WhatsApp para administrar grupos, uso personal y atención de negocios,
+sobre Baileys. Sin panel, sin base de datos, sin plugins: solo lo necesario.
 
 > Baileys usa la API **no oficial** de WhatsApp Web. Viola los términos de
 > servicio de WhatsApp y Meta puede banear el número. Úsalo con un número
@@ -27,44 +27,49 @@ queda vacío, el bot muestra un QR en la terminal.
 
 ## Personalización con `.env`
 
-Todas las opciones se leen de `.env`; si una variable queda vacía se usa su
-valor por defecto. La lista completa con comentarios está en `.env.example`.
+El `.env` está pensado para personas sin conocimientos técnicos: solo trae lo
+útil para personalizar el bot. Si una variable queda vacía se usa su valor por
+defecto; la lista con comentarios está en `.env.example`.
 
-**Bot y menú**
+**Datos principales**
 
-- `BOT_NAME=wabot`: nombre del bot en logs y menú.
-- `BOT_EMOJI=🤖`, `MENU_GREETING=Hola`, `MENU_INTRO=`: encabezado del menú.
-- `PREFIX=.,/`, `LOG_LEVEL=info`, `TZ=America/Mexico_City`.
-- `SESSION_DIR=auth`, `DATA_DIR=data`.
+- `OWNER_NUMBER`: tu número personal (solo dígitos, con código de país).
+- `PAIRING_NUMBER`: el número del bot que se vincula. Vacío = QR.
+- `PREFIX=.,/`: prefijos aceptados para los comandos, separados por coma.
+- `TZ=America/Mexico_City`: zona horaria para horarios, recordatorios y logs.
 
-**Stickers**
+**Apariencia**
 
-- `STICKER_PACK=wabot`, `STICKER_AUTHOR=wabot`: pack y autor por defecto.
-- `STICKER_QUALITY=90`: calidad de stickers estáticos (1-100).
-- `PACK_MAX_STICKERS=30`, `PACK_MAX_SEND=10`: límites de los packs de `.pack`.
-- `FFMPEG_PATH`, `FFPROBE_PATH`: binarios si no están en el `PATH`.
+- `BOT_NAME=wabot`: nombre en el menú y en los logs.
+- `BOT_EMOJI=🤖`, `MENU_GREETING=Hola`, `MENU_INTRO=`: encabezado del menú
+  (`MENU_INTRO` puede tener varias líneas).
+- `STICKER_PACK=wabot`, `STICKER_AUTHOR=wabot`: pack y autor por defecto de
+  los stickers nuevos.
 
-**Descargas**
+**Enfoque del bot (`ENFOQUE`)**
 
-- `YTDLP_PATH=yt-dlp`.
-- `DOWNLOAD_MAX_MB=64`: tamaño máximo del archivo.
-- `DOWNLOAD_VIDEO_HEIGHT=720`: altura máxima del video.
-- `DOWNLOAD_MEDIA_LIMIT_MB=16`: arriba de esto se envía como archivo.
-- `DOWNLOAD_TIMEOUT_SECONDS=180`.
+- `grupos` (por defecto): administración de grupos, moderación, stickers y
+  utilidades. Es el bot completo y también funciona en chats privados.
+- `personal`: stickers, descargas, IA, recordatorios, clima, traductor, QR y
+  encuestas. Oculta administración de grupos y moderación.
+- `empresa`: IA, traductor, QR, encuestas, recordatorios, clima, descargas y
+  estadísticas. Oculta administración de grupos, moderación y stickers.
 
-**Bienvenida y moderación**
+**Opcionales**
 
-- `WELCOME_TEXT`, `FAREWELL_TEXT`: textos por defecto si el grupo no define uno.
-- `RULES_TEXT`: texto de `.reglas` cuando el grupo no tiene reglas.
-- `DEFAULT_WARN_LIMIT=3`, `ANTIFLOOD_LIMIT=6`, `ANTIFLOOD_WINDOW_SECONDS=10`.
+- `DEFAULT_CITY`: ciudad para `.clima` cuando no escribes una.
+- `AI_API_KEY`: clave opcional para quitar el límite gratuito de `.ia`.
+- `AI_PERSONALITY`: personalidad o instrucciones de la IA (opcional).
 
-**Utilidades e IA**
+**Lo que no va en `.env`**
 
-- `DEFAULT_TRANSLATE_LANG=en`: idioma por defecto de `.traducir`.
-- `DEFAULT_WEATHER_CITY=`: ciudad por defecto de `.clima` sin argumentos.
-- `AI_API_URL`, `AI_MODEL`, `AI_API_KEY`.
-- `AI_SYSTEM_PROMPT`: instrucciones o personalidad de `.ia`.
-- `AI_HISTORY_LIMIT=12`, `AI_TEMPERATURE=0.7`, `AI_TIMEOUT_SECONDS=60`.
+- Bienvenida, despedida, reglas, moderación, horario y advertencias son por
+  grupo y se configuran dentro de cada grupo con `.bienvenida`, `.despedida`,
+  `.reglas set`, `.antilink`, `.warnlimit`, etc. Se guardan en
+  `data/settings.json`.
+- Los límites y rutas internas (calidad de stickers, tamaño de descargas,
+  rutas de `ffmpeg`/`yt-dlp`, nivel de logs, etc.) ya tienen valores fijos
+  pensados para funcionar sin ajustes.
 
 ## Vincular
 
@@ -190,8 +195,8 @@ local del servidor: revisa que la zona horaria sea la tuya (`TZ` en `.env`).
 ## Stickers
 
 - `.s` funciona respondiendo a una imagen/video/gif o mandando la imagen con
-  `.s` como pie de foto. Los stickers animados necesitan `ffmpeg` en el `PATH`
-  (o `FFMPEG_PATH` en `.env`). Los videos se escalan a 512 px con bordes pares,
+  `.s` como pie de foto. Los stickers animados necesitan `ffmpeg` instalado.
+  Los videos se escalan a 512 px con bordes pares,
   se codifican con calidad alta (94) y, si superan 1 MB, primero bajan los fps
   (12 → 10 → 8 → 6) y recién después la calidad. Los videos HDR se convierten a
   SDR para que no salgan lavados.
@@ -233,9 +238,8 @@ local del servidor: revisa que la zona horaria sea la tuya (`TZ` en `.env`).
 - `.ia <pregunta>` consulta una IA usando Pollinations (sin API key). Recuerda
   los últimos mensajes del chat y `.ia reset` borra esa memoria; si respondes a
   un mensaje, lo usa como contexto. El plan gratuito permite una respuesta cada
-  45 segundos: con `AI_API_KEY` en `.env` se quita el límite. También puedes
-  apuntar `AI_API_URL` a un servidor local compatible con OpenAI (por ejemplo
-  Ollama en `http://127.0.0.1:11434/v1/chat/completions`).
+  45 segundos: con `AI_API_KEY` en `.env` se quita el límite. La personalidad se
+  puede cambiar con `AI_PERSONALITY`.
 
 ## Log de acciones
 
@@ -288,6 +292,7 @@ src/
   participants.ts bienvenida / despedida / alertas de grupo
   commands/       un archivo por familia de comandos
     index.ts      registro agrupado por categoría
+    availability.ts qué categorías se muestran según ENFOQUE
     categories.ts fuente única de categorías para el menú
     registry.ts   validación de categoría y alias al arrancar
     downloads.ts  comandos .video y .audio

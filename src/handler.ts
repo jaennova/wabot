@@ -41,8 +41,9 @@ export async function handleMessage(input: HandleInput): Promise<void> {
   const settings = isGroup ? store.group(jid) : undefined;
   const parsed = parseCommand(text, prefixes);
   const command = parsed ? findCommand(commands, parsed.command) : undefined;
+  const moderationEnabled = commands.some((command) => command.category === "moderacion");
   const watching = Boolean(
-    isGroup && settings && (settings.antilink || settings.antiflood || settings.antibadword),
+    isGroup && moderationEnabled && settings && (settings.antilink || settings.antiflood || settings.antibadword),
   );
 
   // Sin comando ni moderación activa no hay nada que hacer: evitamos pedir

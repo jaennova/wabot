@@ -5,9 +5,11 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { Exif, Sticker, StickerTypes, extractMetadata } from "wa-sticker-formatter";
 import sharp from "sharp";
-import { config } from "./config.js";
-
 const run = promisify(execFile);
+
+const FFMPEG_PATH = "ffmpeg";
+const FFPROBE_PATH = "ffprobe";
+const STICKER_QUALITY = 90;
 
 /** Límites de WhatsApp Web para el audio de un sticker (Baileys sticker-sound). */
 const MAX_SOUND_BYTES = 1_000_000;
@@ -45,11 +47,11 @@ const VIDEO_PROFILES: readonly VideoProfile[] = [
 ];
 
 function ffmpegBin(): string {
-  return config.ffmpegPath;
+  return FFMPEG_PATH;
 }
 
 function ffprobeBin(): string {
-  return config.ffprobePath;
+  return FFPROBE_PATH;
 }
 
 export interface StickerMeta {
@@ -217,7 +219,7 @@ export async function makeSticker(buffer: Buffer, meta: StickerMeta): Promise<St
     pack: meta.pack,
     author: meta.author,
     type: StickerTypes.DEFAULT,
-    quality: config.stickerQuality,
+    quality: STICKER_QUALITY,
   }).toMessage();
 }
 

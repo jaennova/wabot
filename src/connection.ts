@@ -43,7 +43,7 @@ export function activeSocket(): WASocket | undefined {
 }
 
 export async function startConnection(handlers: ConnectionHandlers): Promise<void> {
-  const { state, saveCreds } = await useMultiFileAuthState(config.sessionDir);
+  const { state, saveCreds } = await useMultiFileAuthState("auth");
   const { version } = await fetchLatestBaileysVersion();
 
   const silent = pino({ level: "silent" });

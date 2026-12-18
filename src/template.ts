@@ -4,10 +4,8 @@ export interface TemplateData {
   members: number;
 }
 
-import { config } from "./config.js";
-
-export const defaultWelcome = config.defaultWelcome;
-export const defaultFarewell = config.defaultFarewell;
+export const defaultWelcome = "Bienvenido {user} a *{group}*.";
+export const defaultFarewell = "{user} salió del grupo.";
 
 /** Reemplaza {user}, {grupo}/{group} y {miembros}/{members}. */
 export function renderTemplate(template: string, data: TemplateData): string {

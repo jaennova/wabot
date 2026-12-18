@@ -14,6 +14,11 @@ export class AiError extends Error {
   }
 }
 
+const AI_URL = "https://text.pollinations.ai/openai";
+const AI_MODEL = "openai-fast";
+const AI_TEMPERATURE = 0.7;
+const AI_TIMEOUT_MS = 60_000;
+
 export const AI_SYSTEM_PROMPT = config.aiSystemPrompt;
 
 export function aiContent(data: unknown): string | null {
@@ -29,7 +34,7 @@ export function aiErrorMessage(error: unknown): string {
     return "La IA gratuita permite una respuesta cada 45 segundos. Espera un momento y vuelve a intentar, o configura AI_API_KEY en .env para quitar el límite.";
   }
   if (code === "unauthorized") {
-    return "La API de IA rechazó la credencial. Revisa AI_API_KEY o AI_API_URL en .env.";
+    return "La API de IA rechazó la credencial. Revisa AI_API_KEY en .env.";
   }
   return "No pude consultar la IA ahora. Prueba de nuevo en un rato.";
 }
@@ -37,16 +42,16 @@ export function aiErrorMessage(error: unknown): string {
 /** Llama a un endpoint compatible con OpenAI; por defecto Pollinations sin API key. */
 export async function askAi(messages: readonly AiMessage[]): Promise<string> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), config.aiTimeoutSeconds * 1000);
+  const timer = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
 
   try {
     const headers: Record<string, string> = { "Content-Type": "application/json" };
     if (config.aiApiKey) headers.Authorization = `Bearer ${config.aiApiKey}`;
 
-    const response = await fetch(config.aiUrl, {
+    const response = await fetch(AI_URL, {
       method: "POST",
       headers,
-      body: JSON.stringify({ model: config.aiModel, messages, temperature: config.aiTemperature }),
+      body: JSON.stringify({ model: AI_MODEL, messages, temperature: AI_TEMPERATURE }),
       signal: controller.signal,
     });
     const text = await response.text();

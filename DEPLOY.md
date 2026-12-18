@@ -84,8 +84,14 @@ Valores importantes:
 - `PAIRING_NUMBER`: el número del bot (el secundario). Con esto la terminal
   muestra un código de 8 dígitos en vez de QR, ideal para ver en `docker logs`.
 - `TZ`: tu zona horaria, por ejemplo `America/Mexico_City`.
-- `AI_API_KEY`: opcional; sin ella `.ia` usa Pollinations gratis con límite de
-  una respuesta cada 45 segundos.
+- `ENFOQUE`: `grupos` (por defecto), `personal` o `empresa`. Cambia qué
+  comandos tiene disponibles el bot.
+- `BOT_NAME`, `BOT_EMOJI`, `MENU_GREETING`, `STICKER_PACK`, `STICKER_AUTHOR`:
+  personalización sencilla.
+- `AI_API_KEY`, `AI_PERSONALITY`, `DEFAULT_CITY`: opcionales.
+
+Los textos de bienvenida, despedida, reglas y moderación no van en `.env`:
+son por grupo y se configuran dentro de cada grupo con sus comandos.
 
 ## 5. Levantar el bot
 

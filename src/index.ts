@@ -1,5 +1,6 @@
 import { audit } from "./audit.js";
 import { notifyOwner } from "./alerts.js";
+import { filterCommandsForProfile } from "./commands/availability.js";
 import { commands } from "./commands/index.js";
 import { config } from "./config.js";
 import { activeSocket, shutdown, startConnection } from "./connection.js";
@@ -10,9 +11,10 @@ import { assertUniqueCommands } from "./router.js";
 import { startScheduler } from "./scheduler.js";
 import { Store } from "./store.js";
 
-const log = createLogger(config.botName, config.logLevel);
+const log = createLogger(config.botName, "info");
 
 assertUniqueCommands(commands);
+const activeCommands = filterCommandsForProfile(commands);
 
 /**
  * Baileys reentrega mensajes después de reconectar y WhatsApp reintenta el
@@ -34,10 +36,10 @@ function isDuplicate(id: string | null | undefined): boolean {
 }
 
 async function main(): Promise<void> {
-  const store = new Store(config.dataDir);
+  const store = new Store("data");
   await store.load();
 
-  log.info(`prefijos: ${config.prefixes.join(" ")}`);
+  log.info(`prefijos: ${config.prefixes.join(" ")} · enfoque: ${config.profile} (${activeCommands.length} comandos)`);
   if (!config.ownerNumber) {
     log.warn("OWNER_NUMBER está vacío: los comandos de dueño quedan deshabilitados");
   }
@@ -60,7 +62,7 @@ async function main(): Promise<void> {
       await handleMessage({
         sock,
         msg,
-        commands,
+        commands: activeCommands,
         prefixes: config.prefixes,
         ownerNumber: config.ownerNumber,
         store,

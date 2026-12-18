@@ -1,7 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { appendFile, rename, stat } from "node:fs/promises";
 import { join } from "node:path";
-import { config } from "./config.js";
 import { logger } from "./logger.js";
 import { formatAuditEvent } from "./logline.js";
 
@@ -49,4 +48,4 @@ function createAudit(dir: string): (event: AuditEvent) => void {
   };
 }
 
-export const audit = createAudit(config.dataDir);
+export const audit = createAudit("data");

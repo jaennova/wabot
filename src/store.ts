@@ -1,6 +1,5 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { config } from "./config.js";
 
 export interface GroupSettings {
   welcome: boolean;
@@ -45,7 +44,7 @@ const emptyGroup = (): GroupSettings => ({
   antiflood: false,
   antibadword: false,
   badwords: [],
-  warnLimit: config.defaultWarnLimit,
+  warnLimit: 3,
   warnings: {},
 });
 

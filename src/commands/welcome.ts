@@ -1,4 +1,3 @@
-import { config } from "../config.js";
 import { isGroupAdmin } from "../permissions.js";
 import { parseTime } from "../schedule.js";
 import type { GroupSettings } from "../store.js";
@@ -102,7 +101,7 @@ export const rules: Command = {
     const action = (ctx.args[0] ?? "").toLowerCase();
 
     if (!action) {
-      await ctx.reply(settings.rules || config.defaultRules || "El grupo no tiene reglas definidas.");
+      await ctx.reply(settings.rules || "El grupo no tiene reglas definidas.");
       return;
     }
 

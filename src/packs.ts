@@ -1,8 +1,9 @@
 import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { randomBytes } from "node:crypto";
-import { config } from "./config.js";
 
+const MAX_PER_PACK = 30;
+const MAX_SEND = 10;
 let sequence = 0;
 
 export function slugifyPack(name: string): string {
@@ -35,8 +36,8 @@ export async function saveStickerToPack(
   const dir = packDir(baseDir, jid, slug);
   await mkdir(dir, { recursive: true });
   const entries = (await readdir(dir)).filter((file) => file.endsWith(".webp"));
-  if (entries.length >= config.packMaxStickers) {
-    throw new Error(`el pack ya tiene ${config.packMaxStickers} stickers`);
+  if (entries.length >= MAX_PER_PACK) {
+    throw new Error(`el pack ya tiene ${MAX_PER_PACK} stickers`);
   }
 
   sequence = (sequence + 1) % 1_000_000;
@@ -78,7 +79,7 @@ export async function loadPack(
   baseDir: string,
   jid: string,
   packName: string,
-  limit = config.packMaxSend,
+  limit = MAX_SEND,
 ): Promise<Buffer[]> {
   const slug = slugifyPack(packName);
   if (!slug) return [];

@@ -33,4 +33,4 @@ export function createLogger(name: string, level: string = "info"): Logger {
   };
 }
 
-export const logger = createLogger(config.botName, config.logLevel);
+export const logger = createLogger(config.botName, "info");

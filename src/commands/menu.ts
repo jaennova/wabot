@@ -1,5 +1,6 @@
-import { config } from "../config.js";
+import { config, type BotProfile } from "../config.js";
 import type { Command } from "../types.js";
+import { isCommandAllowed } from "./availability.js";
 import { COMMAND_CATEGORIES, selectCategories } from "./categories.js";
 
 export interface MenuOptions {
@@ -8,13 +9,37 @@ export interface MenuOptions {
   isGroup: boolean;
   filter: string;
   greetingName?: string;
+  profile?: BotProfile;
+}
+
+interface VisibleOptions {
+  commands: readonly Command[];
+  isGroup: boolean;
+  profile?: BotProfile;
+}
+
+function visibleCommands(options: VisibleOptions): Command[] {
+  const profile = options.profile ?? config.profile;
+  return options.commands.filter(
+    (command) => (options.isGroup || !command.groupOnly) && isCommandAllowed(command, profile),
+  );
+}
+
+export function availableCategories(options: VisibleOptions) {
+  const visible = visibleCommands(options);
+  return COMMAND_CATEGORIES.filter((category) => visible.some((command) => command.category === category.id));
 }
 
 export function renderMenu(options: MenuOptions): string | null {
-  const selected = selectCategories(options.filter);
+  const visible = visibleCommands(options);
+  const categories = COMMAND_CATEGORIES.filter((category) =>
+    visible.some((command) => command.category === category.id),
+  );
+  const selected = selectCategories(options.filter).filter((category) =>
+    categories.some((candidate) => candidate.id === category.id),
+  );
   if (selected.length === 0) return null;
 
-  const visible = options.commands.filter((command) => options.isGroup || !command.groupOnly);
   const name = options.greetingName?.trim();
   const lines: string[] = [
     `${config.botEmoji} *${config.botName}*`,
@@ -52,7 +77,7 @@ export function renderMenu(options: MenuOptions): string | null {
   }
   if (selected.length > 1) {
     notes.push(
-      `💡 _Filtra con_ \`${options.prefix}menu <categoría>\`: ${COMMAND_CATEGORIES.map(
+      `💡 _Filtra con_ \`${options.prefix}menu <categoría>\`: ${categories.map(
         (category) => `\`${category.id}\``,
       ).join(" · ")}`,
     );
@@ -82,7 +107,9 @@ export const menu: Command = {
     });
 
     if (!body) {
-      const options = COMMAND_CATEGORIES.map((category) => `\`${category.id}\``).join(", ");
+      const options = availableCategories({ commands, isGroup })
+        .map((category) => `\`${category.id}\``)
+        .join(", ");
       await reply(`No conozco esa categoría. Prueba: ${options}.`);
       return;
     }

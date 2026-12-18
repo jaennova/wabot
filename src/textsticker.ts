@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import sharp from "sharp";
-import { config } from "./config.js";
 import { makeSticker, type StickerMeta, type StickerOutput } from "./stickers.js";
 
 const run = promisify(execFile);
@@ -48,7 +47,7 @@ export async function makeAnimatedTextSticker(text: string, meta: StickerMeta): 
 
     const output = join(dir, "out.webp");
     await run(
-      config.ffmpegPath,
+      "ffmpeg",
       [
         "-y",
         "-framerate",

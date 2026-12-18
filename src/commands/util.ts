@@ -11,7 +11,7 @@ import type { Command, CommandContext } from "../types.js";
 import { fetchWeather, weatherInfo } from "../weather.js";
 import { parseOnOff } from "./moderation.js";
 
-const logPath = (): string => join(config.dataDir, "actions.log");
+const logPath = (): string => join("data", "actions.log");
 
 async function readLogLines(): Promise<string[]> {
   try {
@@ -188,7 +188,7 @@ export const weather: Command = {
   usage: "<ciudad>",
   category: "utilidad",
   run: async (ctx) => {
-    const city = ctx.args.join(" ").trim() || config.defaultWeatherCity;
+    const city = ctx.args.join(" ").trim() || config.defaultCity;
     if (!city) {
       await ctx.reply(`Usa ${ctx.prefix}${ctx.command} <ciudad>.`);
       return;
@@ -265,7 +265,7 @@ export const translate: Command = {
   category: "utilidad",
   run: async (ctx) => {
     const args = [...ctx.args];
-    let target = normalizeLang(config.defaultTranslateLang) ?? "en";
+    let target = "en";
     const first = args[0];
     const explicit = first ? normalizeLang(first) : null;
     const quoted = quotedTextOf(ctx.msg);

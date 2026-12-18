@@ -4,21 +4,38 @@ const digitsOnly = (value: string | undefined): string => (value ?? "").replace(
 
 const trimmed = (value: string | undefined): string => value?.trim() ?? "";
 
-const intEnv = (name: string, fallback: number, min: number, max: number): number => {
-  const raw = trimmed(process.env[name]);
-  if (!raw) return fallback;
-  const parsed = Number(raw);
-  if (!Number.isFinite(parsed)) return fallback;
-  return Math.min(max, Math.max(min, Math.floor(parsed)));
+const DEFAULT_AI_PROMPT =
+  "Eres un asistente útil dentro de WhatsApp. Responde en el idioma del usuario, de forma clara y breve. Usa texto simple con *negritas* de WhatsApp cuando ayude; evita tablas y markdown complejo.";
+
+export type BotProfile = "grupos" | "personal" | "empresa";
+
+const PROFILE_ALIASES: Record<string, BotProfile> = {
+  grupo: "grupos",
+  grupos: "grupos",
+  group: "grupos",
+  groups: "grupos",
+  todo: "grupos",
+  completo: "grupos",
+  all: "grupos",
+  personal: "personal",
+  persona: "personal",
+  personas: "personal",
+  privado: "personal",
+  empresa: "empresa",
+  empresas: "empresa",
+  negocio: "empresa",
+  negocios: "empresa",
+  business: "empresa",
 };
 
-const floatEnv = (name: string, fallback: number, min: number, max: number): number => {
-  const raw = trimmed(process.env[name]);
-  if (!raw) return fallback;
-  const parsed = Number(raw);
-  if (!Number.isFinite(parsed)) return fallback;
-  return Math.min(max, Math.max(min, parsed));
-};
+/** Enfoque del bot. Si no se reconoce, se usa el enfoque completo para grupos. */
+export function parseProfile(value: string | undefined): BotProfile {
+  const key = trimmed(value)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  return PROFILE_ALIASES[key] ?? "grupos";
+}
 
 const prefixes = (process.env.PREFIX ?? ".,/")
   .split(",")
@@ -39,43 +56,17 @@ export const config = {
   ownerNumber,
   pairingNumber,
   prefixes: prefixes.length > 0 ? prefixes : ["."],
-  sessionDir: trimmed(process.env.SESSION_DIR) || "auth",
-  dataDir: trimmed(process.env.DATA_DIR) || "data",
-  logLevel: trimmed(process.env.LOG_LEVEL) || "info",
+  // Antes de "enfoque" se llamó "perfil"; aceptamos los dos nombres.
+  profile: parseProfile(process.env.ENFOQUE ?? process.env.BOT_PROFILE),
 
   stickerPack: trimmed(process.env.STICKER_PACK) || botName,
   stickerAuthor: trimmed(process.env.STICKER_AUTHOR) || botName,
-  stickerQuality: intEnv("STICKER_QUALITY", 90, 1, 100),
-  packMaxStickers: intEnv("PACK_MAX_STICKERS", 30, 1, 500),
-  packMaxSend: intEnv("PACK_MAX_SEND", 10, 1, 50),
-  ffmpegPath: trimmed(process.env.FFMPEG_PATH) || "ffmpeg",
-  ffprobePath: trimmed(process.env.FFPROBE_PATH) || "ffprobe",
 
-  defaultWelcome: trimmed(process.env.WELCOME_TEXT) || "Bienvenido {user} a *{group}*.",
-  defaultFarewell: trimmed(process.env.FAREWELL_TEXT) || "{user} salió del grupo.",
-  defaultRules: trimmed(process.env.RULES_TEXT),
-  defaultWarnLimit: intEnv("DEFAULT_WARN_LIMIT", 3, 1, 10),
-  antifloodLimit: intEnv("ANTIFLOOD_LIMIT", 6, 1, 100),
-  antifloodWindowSeconds: intEnv("ANTIFLOOD_WINDOW_SECONDS", 10, 1, 3600),
+  defaultCity: trimmed(process.env.DEFAULT_CITY) || trimmed(process.env.DEFAULT_WEATHER_CITY),
 
-  ytDlpPath: trimmed(process.env.YTDLP_PATH) || "yt-dlp",
-  downloadMaxMb: intEnv("DOWNLOAD_MAX_MB", 64, 1, 2048),
-  downloadVideoHeight: intEnv("DOWNLOAD_VIDEO_HEIGHT", 720, 144, 2160),
-  downloadMediaLimitMb: intEnv("DOWNLOAD_MEDIA_LIMIT_MB", 16, 1, 2048),
-  downloadTimeoutSeconds: intEnv("DOWNLOAD_TIMEOUT_SECONDS", 180, 10, 1800),
-
-  aiUrl: trimmed(process.env.AI_API_URL) || "https://text.pollinations.ai/openai",
-  aiModel: trimmed(process.env.AI_MODEL) || "openai-fast",
   aiApiKey: trimmed(process.env.AI_API_KEY),
   aiSystemPrompt:
-    trimmed(process.env.AI_SYSTEM_PROMPT) ||
-    "Eres un asistente útil dentro de WhatsApp. Responde en el idioma del usuario, de forma clara y breve. Usa texto simple con *negritas* de WhatsApp cuando ayude; evita tablas y markdown complejo.",
-  aiHistoryLimit: intEnv("AI_HISTORY_LIMIT", 12, 2, 100),
-  aiTemperature: floatEnv("AI_TEMPERATURE", 0.7, 0, 2),
-  aiTimeoutSeconds: intEnv("AI_TIMEOUT_SECONDS", 60, 5, 300),
-
-  defaultTranslateLang: trimmed(process.env.DEFAULT_TRANSLATE_LANG).toLowerCase() || "en",
-  defaultWeatherCity: trimmed(process.env.DEFAULT_WEATHER_CITY),
+    trimmed(process.env.AI_PERSONALITY) || trimmed(process.env.AI_SYSTEM_PROMPT) || DEFAULT_AI_PROMPT,
 } as const;
 
 /** Con 8 dígitos o más se usa código de vinculación; si no, QR. */
