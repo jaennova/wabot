@@ -1,3 +1,4 @@
+import { config } from "../config.js";
 import type { Command } from "../types.js";
 import { COMMAND_CATEGORIES, selectCategories } from "./categories.js";
 
@@ -16,8 +17,11 @@ export function renderMenu(options: MenuOptions): string | null {
   const visible = options.commands.filter((command) => options.isGroup || !command.groupOnly);
   const name = options.greetingName?.trim();
   const lines: string[] = [
-    "🤖 *WABOT*",
-    name ? `> 👋 Hola, *${name}*` : "> 👋 Hola",
+    `${config.botEmoji} *${config.botName}*`,
+    name ? `> 👋 ${config.menuGreeting}, *${name}*` : `> 👋 ${config.menuGreeting}`,
+    ...(config.menuIntro
+      ? config.menuIntro.split("\n").map((line) => `> ${line}`)
+      : []),
     `> 📜 *${visible.length} comandos* · ⚙️ Prefijo \`${options.prefix}\``,
     "",
   ];

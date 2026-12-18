@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { config } from "../src/config.js";
 import { nextScheduleAction } from "../src/scheduler.js";
 import { isClosedAt, minutesOfDay, parseTime } from "../src/schedule.js";
 import { defaultFarewell, defaultWelcome, renderTemplate } from "../src/template.js";
@@ -27,10 +28,9 @@ describe("renderTemplate", () => {
     expect(text).toBe("Luis y Luis");
   });
 
-  it("deja las plantillas por defecto con las variables esperadas", () => {
-    expect(defaultWelcome).toContain("{user}");
-    expect(defaultWelcome).toContain("{group}");
-    expect(defaultFarewell).toContain("{user}");
+  it("usa los textos por defecto configurados en el entorno", () => {
+    expect(defaultWelcome).toBe(config.defaultWelcome);
+    expect(defaultFarewell).toBe(config.defaultFarewell);
   });
 });
 

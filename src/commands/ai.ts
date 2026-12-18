@@ -1,9 +1,10 @@
 import { AI_SYSTEM_PROMPT, aiErrorMessage, askAi, type AiMessage } from "../ai.js";
+import { config } from "../config.js";
 import { quotedTextOf } from "../jid.js";
 import type { Command } from "../types.js";
 
 const histories = new Map<string, AiMessage[]>();
-const MAX_HISTORY = 12;
+const MAX_HISTORY = config.aiHistoryLimit;
 const CHUNK_SIZE = 3500;
 
 /** Parte respuestas largas en mensajes de WhatsApp sin cortar palabras. */

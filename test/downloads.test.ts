@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { config } from "../src/config.js";
 import {
   buildYtDlpArgs,
   downloadErrorMessage,
@@ -57,7 +58,7 @@ describe("buildYtDlpArgs", () => {
     const args = buildYtDlpArgs(url, "video");
     expect(args).toContain("--no-playlist");
     expect(args).toContain("mp4");
-    expect(args.join(" ")).toContain("height<=720");
+    expect(args.join(" ")).toContain(`height<=${config.downloadVideoHeight}`);
     expect(args.at(-1)).toBe(url);
   });
 
@@ -78,7 +79,7 @@ describe("buildYtDlpArgs", () => {
 
 describe("downloadErrorMessage", () => {
   it("traduce los códigos a mensajes claros", () => {
-    expect(downloadErrorMessage(new DownloadError("too-large"))).toContain("64 MB");
+    expect(downloadErrorMessage(new DownloadError("too-large"))).toContain(`${config.downloadMaxMb} MB`);
     expect(downloadErrorMessage(new DownloadError("missing-ytdlp"))).toContain("yt-dlp");
     expect(downloadErrorMessage(new DownloadError("invalid-input"))).toContain("enlace");
     expect(downloadErrorMessage(new Error("x"))).toContain("No pude descargar");

@@ -14,8 +14,7 @@ export class AiError extends Error {
   }
 }
 
-export const AI_SYSTEM_PROMPT =
-  "Eres un asistente útil dentro de WhatsApp. Responde en el idioma del usuario, de forma clara y breve. Usa texto simple con *negritas* de WhatsApp cuando ayude; evita tablas y markdown complejo.";
+export const AI_SYSTEM_PROMPT = config.aiSystemPrompt;
 
 export function aiContent(data: unknown): string | null {
   const choices = (data as { choices?: Array<{ message?: { content?: unknown } }> } | null)?.choices;
@@ -38,7 +37,7 @@ export function aiErrorMessage(error: unknown): string {
 /** Llama a un endpoint compatible con OpenAI; por defecto Pollinations sin API key. */
 export async function askAi(messages: readonly AiMessage[]): Promise<string> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 60_000);
+  const timer = setTimeout(() => controller.abort(), config.aiTimeoutSeconds * 1000);
 
   try {
     const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -47,7 +46,7 @@ export async function askAi(messages: readonly AiMessage[]): Promise<string> {
     const response = await fetch(config.aiUrl, {
       method: "POST",
       headers,
-      body: JSON.stringify({ model: config.aiModel, messages, temperature: 0.7 }),
+      body: JSON.stringify({ model: config.aiModel, messages, temperature: config.aiTemperature }),
       signal: controller.signal,
     });
     const text = await response.text();

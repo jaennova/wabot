@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { config } from "../src/config.js";
 import { commands } from "../src/commands/index.js";
 import { renderMenu } from "../src/commands/menu.js";
 
@@ -7,8 +8,10 @@ const base = { commands, prefix: ".", isGroup: true, filter: "" };
 describe("renderMenu", () => {
   it("muestra encabezado, categorías y comandos", () => {
     const text = renderMenu({ ...base, greetingName: "Ana" })!;
-    expect(text).toContain("WABOT");
-    expect(text).toContain("Hola, *Ana*");
+    expect(text).toContain(config.botName);
+    expect(text).toContain(`*${config.botName}*`);
+    expect(text).toContain(config.menuGreeting);
+    expect(text).toContain(`${config.menuGreeting}, *Ana*`);
     expect(text).toContain("*ℹ️ Información*");
     expect(text).toContain("*🛡️ Moderación*");
     expect(text).toContain("*🎨 Stickers*");

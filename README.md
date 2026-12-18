@@ -25,6 +25,47 @@ cp .env.example .env   # completa OWNER_NUMBER y PAIRING_NUMBER
 `PAIRING_NUMBER` es el número del bot, el que se vincula. Si `PAIRING_NUMBER`
 queda vacío, el bot muestra un QR en la terminal.
 
+## Personalización con `.env`
+
+Todas las opciones se leen de `.env`; si una variable queda vacía se usa su
+valor por defecto. La lista completa con comentarios está en `.env.example`.
+
+**Bot y menú**
+
+- `BOT_NAME=wabot`: nombre del bot en logs y menú.
+- `BOT_EMOJI=🤖`, `MENU_GREETING=Hola`, `MENU_INTRO=`: encabezado del menú.
+- `PREFIX=.,/`, `LOG_LEVEL=info`, `TZ=America/Mexico_City`.
+- `SESSION_DIR=auth`, `DATA_DIR=data`.
+
+**Stickers**
+
+- `STICKER_PACK=wabot`, `STICKER_AUTHOR=wabot`: pack y autor por defecto.
+- `STICKER_QUALITY=90`: calidad de stickers estáticos (1-100).
+- `PACK_MAX_STICKERS=30`, `PACK_MAX_SEND=10`: límites de los packs de `.pack`.
+- `FFMPEG_PATH`, `FFPROBE_PATH`: binarios si no están en el `PATH`.
+
+**Descargas**
+
+- `YTDLP_PATH=yt-dlp`.
+- `DOWNLOAD_MAX_MB=64`: tamaño máximo del archivo.
+- `DOWNLOAD_VIDEO_HEIGHT=720`: altura máxima del video.
+- `DOWNLOAD_MEDIA_LIMIT_MB=16`: arriba de esto se envía como archivo.
+- `DOWNLOAD_TIMEOUT_SECONDS=180`.
+
+**Bienvenida y moderación**
+
+- `WELCOME_TEXT`, `FAREWELL_TEXT`: textos por defecto si el grupo no define uno.
+- `RULES_TEXT`: texto de `.reglas` cuando el grupo no tiene reglas.
+- `DEFAULT_WARN_LIMIT=3`, `ANTIFLOOD_LIMIT=6`, `ANTIFLOOD_WINDOW_SECONDS=10`.
+
+**Utilidades e IA**
+
+- `DEFAULT_TRANSLATE_LANG=en`: idioma por defecto de `.traducir`.
+- `DEFAULT_WEATHER_CITY=`: ciudad por defecto de `.clima` sin argumentos.
+- `AI_API_URL`, `AI_MODEL`, `AI_API_KEY`.
+- `AI_SYSTEM_PROMPT`: instrucciones o personalidad de `.ia`.
+- `AI_HISTORY_LIMIT=12`, `AI_TEMPERATURE=0.7`, `AI_TIMEOUT_SECONDS=60`.
+
 ## Vincular
 
 ```bash

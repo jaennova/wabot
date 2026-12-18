@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { Exif, Sticker, StickerTypes, extractMetadata } from "wa-sticker-formatter";
 import sharp from "sharp";
+import { config } from "./config.js";
 
 const run = promisify(execFile);
 
@@ -44,11 +45,11 @@ const VIDEO_PROFILES: readonly VideoProfile[] = [
 ];
 
 function ffmpegBin(): string {
-  return process.env.FFMPEG_PATH?.trim() || "ffmpeg";
+  return config.ffmpegPath;
 }
 
 function ffprobeBin(): string {
-  return process.env.FFPROBE_PATH?.trim() || "ffprobe";
+  return config.ffprobePath;
 }
 
 export interface StickerMeta {
@@ -216,7 +217,7 @@ export async function makeSticker(buffer: Buffer, meta: StickerMeta): Promise<St
     pack: meta.pack,
     author: meta.author,
     type: StickerTypes.DEFAULT,
-    quality: 90,
+    quality: config.stickerQuality,
   }).toMessage();
 }
 

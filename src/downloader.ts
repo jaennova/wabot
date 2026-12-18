@@ -2,10 +2,7 @@ import { execFile } from "node:child_process";
 import { mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-
-const MAX_FILESIZE = "64M";
-const MAX_BYTES = 64 * 1024 * 1024;
-const TIMEOUT_MS = 180_000;
+import { config } from "./config.js";
 
 export type DownloadMode = "video" | "audio";
 export type DownloadErrorCode = "invalid-input" | "missing-ytdlp" | "too-large" | "failed";
@@ -65,17 +62,18 @@ export function buildYtDlpArgs(target: string, mode: DownloadMode): string[] {
     "-o",
     "media.%(ext)s",
     "--max-filesize",
-    MAX_FILESIZE,
+    `${config.downloadMaxMb}M`,
   ];
 
   if (mode === "audio") {
     return [...common, "-f", "bestaudio/best", "-x", "--audio-format", "mp3", "--audio-quality", "0", target];
   }
 
+  const height = config.downloadVideoHeight;
   return [
     ...common,
     "-f",
-    "bv*[height<=720][ext=mp4]+ba[ext=m4a]/b[ext=mp4][height<=720]/b[ext=mp4]/b",
+    `bv*[height<=${height}][ext=mp4]+ba[ext=m4a]/b[ext=mp4][height<=${height}]/b[ext=mp4]/b`,
     "--merge-output-format",
     "mp4",
     target,
@@ -85,9 +83,9 @@ export function buildYtDlpArgs(target: string, mode: DownloadMode): string[] {
 function runYtDlp(args: string[], cwd: string): Promise<void> {
   return new Promise((resolve, reject) => {
     execFile(
-      "yt-dlp",
+      config.ytDlpPath,
       args,
-      { cwd, timeout: TIMEOUT_MS, maxBuffer: 8 * 1024 * 1024 },
+      { cwd, timeout: config.downloadTimeoutSeconds * 1000, maxBuffer: 8 * 1024 * 1024 },
       (error, _stdout, stderr) => {
         if (!error) {
           resolve();
@@ -125,7 +123,7 @@ export async function downloadFromInput(input: string, mode: DownloadMode): Prom
     const path = join(dir, file);
     const info = await stat(path);
     if (info.size === 0) throw new DownloadError("failed");
-    if (info.size > MAX_BYTES) throw new DownloadError("too-large");
+    if (info.size > config.downloadMaxMb * 1024 * 1024) throw new DownloadError("too-large");
 
     const buffer = await readFile(path);
     return mode === "audio"
@@ -144,7 +142,7 @@ export function downloadErrorMessage(error: unknown): string {
     case "missing-ytdlp":
       return "Falta instalar yt-dlp en el servidor para poder descargar.";
     case "too-large":
-      return "El archivo supera el límite de 64 MB.";
+      return `El archivo supera el límite de ${config.downloadMaxMb} MB.`;
     default:
       return "No pude descargar ese contenido. Puede ser privado, tener restricciones o no estar disponible.";
   }

@@ -1,15 +1,13 @@
 import type { GroupMetadata, WAMessage, WASocket } from "baileys";
 import { notifyOwner } from "./alerts.js";
 import { audit } from "./audit.js";
+import { config } from "./config.js";
 import { groupLog, invalidateGroup } from "./groups.js";
 import { isGroupAdmin, isOwner } from "./permissions.js";
 import type { Logger } from "./logger.js";
 import type { GroupSettings, Store } from "./store.js";
 
 const LINK_PATTERN = /(https?:\/\/|www\.|chat\.whatsapp\.com\/|wa\.me\/)/i;
-
-const FLOOD_WINDOW_MS = 10_000;
-const FLOOD_LIMIT = 6;
 
 const flood = new Map<string, number[]>();
 const warnedNoAdmin = new Map<string, number>();
@@ -32,10 +30,11 @@ export function findBadword(text: string, badwords: readonly string[]): string |
 
 /** true si el usuario superó el límite de mensajes en la ventana. */
 export function floodExceeded(key: string, now = Date.now()): boolean {
-  const hits = (flood.get(key) ?? []).filter((at) => now - at < FLOOD_WINDOW_MS);
+  const windowMs = config.antifloodWindowSeconds * 1000;
+  const hits = (flood.get(key) ?? []).filter((at) => now - at < windowMs);
   hits.push(now);
   flood.set(key, hits);
-  return hits.length > FLOOD_LIMIT;
+  return hits.length > config.antifloodLimit;
 }
 
 export function resetFlood(): void {

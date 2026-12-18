@@ -1,7 +1,8 @@
+import { config } from "../config.js";
 import { downloadErrorMessage, downloadFromInput, type DownloadMode } from "../downloader.js";
 import type { Command, CommandContext } from "../types.js";
 
-const MEDIA_LIMIT = 16 * 1024 * 1024;
+const MEDIA_LIMIT = config.downloadMediaLimitMb * 1024 * 1024;
 
 async function runDownload(ctx: CommandContext, mode: DownloadMode): Promise<void> {
   const input = ctx.args.join(" ").trim();

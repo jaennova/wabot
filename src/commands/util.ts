@@ -188,7 +188,7 @@ export const weather: Command = {
   usage: "<ciudad>",
   category: "utilidad",
   run: async (ctx) => {
-    const city = ctx.args.join(" ").trim();
+    const city = ctx.args.join(" ").trim() || config.defaultWeatherCity;
     if (!city) {
       await ctx.reply(`Usa ${ctx.prefix}${ctx.command} <ciudad>.`);
       return;
@@ -265,7 +265,7 @@ export const translate: Command = {
   category: "utilidad",
   run: async (ctx) => {
     const args = [...ctx.args];
-    let target = "en";
+    let target = normalizeLang(config.defaultTranslateLang) ?? "en";
     const first = args[0];
     const explicit = first ? normalizeLang(first) : null;
     const quoted = quotedTextOf(ctx.msg);
