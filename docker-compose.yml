@@ -1,0 +1,21 @@
+services:
+  wabot:
+    build: .
+    container_name: wabot
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      TZ: ${TZ:-America/Mexico_City}
+    volumes:
+      - auth:/app/auth
+      - data:/app/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  auth:
+  data:

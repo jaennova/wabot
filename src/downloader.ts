@@ -8,7 +8,7 @@ const MAX_BYTES = 64 * 1024 * 1024;
 const TIMEOUT_MS = 180_000;
 
 export type DownloadMode = "video" | "audio";
-export type DownloadErrorCode = "invalid-url" | "missing-ytdlp" | "too-large" | "failed";
+export type DownloadErrorCode = "invalid-input" | "missing-ytdlp" | "too-large" | "failed";
 
 export class DownloadError extends Error {
   constructor(public readonly code: DownloadErrorCode) {
@@ -40,7 +40,23 @@ export function extractUrl(text: string): string | null {
   return isValidUrl(cleaned) ? cleaned : null;
 }
 
-export function buildYtDlpArgs(url: string, mode: DownloadMode): string[] {
+/**
+ * Convierte lo que escribió el usuario en un objetivo de yt-dlp: si es un
+ * enlace lo usa tal cual; si es texto, busca el primer resultado en YouTube.
+ */
+export function resolveTarget(input: string): string | null {
+  const trimmed = input.trim();
+  if (!trimmed) return null;
+
+  const url = extractUrl(trimmed);
+  if (url) return url;
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)) return null;
+
+  const query = trimmed.replace(/\s+/g, " ");
+  return `ytsearch1:${query}`;
+}
+
+export function buildYtDlpArgs(target: string, mode: DownloadMode): string[] {
   const common = [
     "--no-playlist",
     "--no-warnings",
@@ -53,7 +69,7 @@ export function buildYtDlpArgs(url: string, mode: DownloadMode): string[] {
   ];
 
   if (mode === "audio") {
-    return [...common, "-f", "bestaudio/best", "-x", "--audio-format", "mp3", "--audio-quality", "0", url];
+    return [...common, "-f", "bestaudio/best", "-x", "--audio-format", "mp3", "--audio-quality", "0", target];
   }
 
   return [
@@ -62,7 +78,7 @@ export function buildYtDlpArgs(url: string, mode: DownloadMode): string[] {
     "bv*[height<=720][ext=mp4]+ba[ext=m4a]/b[ext=mp4][height<=720]/b[ext=mp4]/b",
     "--merge-output-format",
     "mp4",
-    url,
+    target,
   ];
 }
 
@@ -92,13 +108,14 @@ function runYtDlp(args: string[], cwd: string): Promise<void> {
   });
 }
 
-/** Descarga un video o extrae el audio con yt-dlp en una carpeta temporal. */
-export async function downloadFromUrl(url: string, mode: DownloadMode): Promise<DownloadedMedia> {
-  if (!isValidUrl(url)) throw new DownloadError("invalid-url");
+/** Descarga un video o extrae el audio desde un enlace o una búsqueda. */
+export async function downloadFromInput(input: string, mode: DownloadMode): Promise<DownloadedMedia> {
+  const target = resolveTarget(input);
+  if (!target) throw new DownloadError("invalid-input");
 
   const dir = await mkdtemp(join(tmpdir(), "wabot-dl-"));
   try {
-    await runYtDlp(buildYtDlpArgs(url, mode), dir);
+    await runYtDlp(buildYtDlpArgs(target, mode), dir);
     const files = (await readdir(dir)).filter(
       (name) => name.startsWith("media.") && !name.endsWith(".part") && !name.includes(".temp."),
     );
@@ -122,8 +139,8 @@ export async function downloadFromUrl(url: string, mode: DownloadMode): Promise<
 export function downloadErrorMessage(error: unknown): string {
   const code = error instanceof DownloadError ? error.code : "failed";
   switch (code) {
-    case "invalid-url":
-      return "Necesito un enlace válido que empiece con http:// o https://.";
+    case "invalid-input":
+      return "Escribe un enlace válido o el nombre de lo que quieres descargar.";
     case "missing-ytdlp":
       return "Falta instalar yt-dlp en el servidor para poder descargar.";
     case "too-large":

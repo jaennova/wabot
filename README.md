@@ -105,8 +105,8 @@ cerrar/abrir, `.w` advertir).
 | `.traducir` | `.translate` | `.tr` | Traduce texto o mensaje respondido |
 | `.encuesta` | `.poll` | `.enc` | Encuesta nativa `pregunta \| op1 \| op2` |
 | `.alertas` | `.alerts` | `.av` | Avisos privados al dueño `on\|off` |
-| `.video` | `.video` | `.v` | Descarga un video de YouTube, TikTok, Instagram, Facebook y más |
-| `.audio` | `.audio` | `.a` | Descarga el audio MP3 de un video o enlace |
+| `.video` | `.video` | `.v` | Descarga un video por enlace o búsqueda (primer resultado) |
+| `.audio` | `.audio` | `.a` | Descarga audio MP3 por enlace o búsqueda (primer resultado) |
 | `.ia` | `.ai` | `.chat` | Pregunta a una IA (`reset` borra la memoria) |
 
 Los comandos de grupo necesitan que quien los usa sea admin; los que modifican
@@ -182,9 +182,11 @@ local del servidor: revisa que la zona horaria sea la tuya (`TZ` en `.env`).
 - `.av on|off` prende o apaga los avisos al dueño. Con alertas activas manda un
   privado cuando alguien entra o sale del grupo, cuando la moderación borra o
   expulsa, y cuando el bot se reconecta después de una caída.
-- `.v <url>` descarga un video con `yt-dlp` (hasta 720p y 64 MB). Si supera
-  16 MB lo manda como archivo para evitar el límite de video de WhatsApp.
-  `.a <url>` extrae el audio en MP3 con `ffmpeg`. Funciona con enlaces
+- `.v <url o texto>` descarga un video con `yt-dlp` (hasta 720p y 64 MB). Si
+  supera 16 MB lo manda como archivo para evitar el límite de video de
+  WhatsApp. `.a <url o texto>` extrae el audio en MP3 con `ffmpeg`. Si escribes
+  texto en lugar de un enlace, busca en YouTube y descarga la primera
+  coincidencia, por ejemplo `.a la cumbia de los trapos`. Funciona con enlaces
   públicos de YouTube, TikTok, Instagram, Facebook y otros sitios que soporte
   `yt-dlp`; el contenido privado puede necesitar cookies.
 - `.ia <pregunta>` consulta una IA usando Pollinations (sin API key). Recuerda
@@ -287,5 +289,11 @@ Eso corre typecheck, lint y tests (incluye el registro real de comandos).
 ## Deploy
 
 El proceso tiene que quedar siempre encendido: no entra en Lambda ni en un
-hosting estático. Un contenedor con un volumen montado en `auth/` alcanza.
-Falta decidir dónde.
+hosting estático. Usa Docker con volúmenes para `auth/` y `data/`.
+
+- `Dockerfile` y `docker-compose.yml`: imagen con Node 22, `ffmpeg` y `yt-dlp`.
+- `DEPLOY.md`: guía paso a paso para GCP e2-micro (Always Free) con Docker,
+  swap, vinculación, respaldos y alternativa con `systemd`.
+
+Amplify no sirve porque sus funciones son efímeras y no conservan un proceso
+ni un disco persistente.

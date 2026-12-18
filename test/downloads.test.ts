@@ -5,6 +5,7 @@ import {
   DownloadError,
   extractUrl,
   isValidUrl,
+  resolveTarget,
 } from "../src/downloader.js";
 
 describe("isValidUrl", () => {
@@ -31,6 +32,24 @@ describe("extractUrl", () => {
   });
 });
 
+describe("resolveTarget", () => {
+  it("usa el enlace tal cual si es una URL", () => {
+    expect(resolveTarget("https://www.youtube.com/watch?v=abc")).toBe(
+      "https://www.youtube.com/watch?v=abc",
+    );
+  });
+
+  it("convierte texto en búsqueda del primer resultado de YouTube", () => {
+    expect(resolveTarget("la cumbia de los trapos")).toBe("ytsearch1:la cumbia de los trapos");
+    expect(resolveTarget("  la   cumbia  de los trapos ")).toBe("ytsearch1:la cumbia de los trapos");
+  });
+
+  it("rechaza vacío o protocolos inválidos", () => {
+    expect(resolveTarget("   ")).toBeNull();
+    expect(resolveTarget("ftp://example.com/x")).toBeNull();
+  });
+});
+
 describe("buildYtDlpArgs", () => {
   const url = "https://youtu.be/xyz";
 
@@ -49,13 +68,19 @@ describe("buildYtDlpArgs", () => {
     expect(args).toContain("mp3");
     expect(args.at(-1)).toBe(url);
   });
+
+  it("audio por búsqueda: pasa el ytsearch1 como objetivo", () => {
+    const term = resolveTarget("la cumbia de los trapos")!;
+    const args = buildYtDlpArgs(term, "audio");
+    expect(args.at(-1)).toBe("ytsearch1:la cumbia de los trapos");
+  });
 });
 
 describe("downloadErrorMessage", () => {
   it("traduce los códigos a mensajes claros", () => {
     expect(downloadErrorMessage(new DownloadError("too-large"))).toContain("64 MB");
     expect(downloadErrorMessage(new DownloadError("missing-ytdlp"))).toContain("yt-dlp");
-    expect(downloadErrorMessage(new DownloadError("invalid-url"))).toContain("http");
+    expect(downloadErrorMessage(new DownloadError("invalid-input"))).toContain("enlace");
     expect(downloadErrorMessage(new Error("x"))).toContain("No pude descargar");
   });
 });
