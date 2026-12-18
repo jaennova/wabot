@@ -83,6 +83,8 @@ Valores importantes:
 - `OWNER_NUMBER`: tu número personal con código de país, solo dígitos.
 - `PAIRING_NUMBER`: el número del bot (el secundario). Con esto la terminal
   muestra un código de 8 dígitos en vez de QR, ideal para ver en `docker logs`.
+  Si lo dejas vacío, se usa `OWNER_NUMBER`; si tampoco hay un número válido
+  de al menos 8 dígitos, la terminal muestra QR.
 - `TZ`: tu zona horaria, por ejemplo `America/Mexico_City`.
 - `ENFOQUE`: `grupos` (por defecto), `personal` o `empresa`. Cambia qué
   comandos tiene disponibles el bot.
@@ -103,7 +105,7 @@ docker compose logs -f
 En los logs aparece el código de vinculación. En el teléfono del bot:
 WhatsApp → Ajustes → Dispositivos vinculados → Vincular un dispositivo →
 Vincular con número de teléfono. Si prefieres QR, deja `PAIRING_NUMBER` vacío
-y mira los logs en una terminal compatible.
+y `OWNER_NUMBER` vacío y mira los logs en una terminal compatible.
 
 La sesión queda en el volumen `wabot_auth` y la configuración/packs/logs en
 `wabot_data`. No borres esos volúmenes: si se pierde `auth`, hay que vincular

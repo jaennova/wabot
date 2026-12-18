@@ -18,12 +18,14 @@ sobre Baileys. Sin panel, sin base de datos, sin plugins: solo lo necesario.
 
 ```bash
 npm install
-cp .env.example .env   # completa OWNER_NUMBER y PAIRING_NUMBER
+cp .env.example .env   # completa OWNER_NUMBER; PAIRING_NUMBER es opcional
 ```
 
 `OWNER_NUMBER` es tu número personal (el que va a poder usar comandos de dueño).
-`PAIRING_NUMBER` es el número del bot, el que se vincula. Si `PAIRING_NUMBER`
-queda vacío, el bot muestra un QR en la terminal.
+`PAIRING_NUMBER` puede ser el número del bot que se vincula. Si queda vacío,
+el código usa `OWNER_NUMBER` como número de vinculación. Con un número de al
+menos 8 dígitos muestra un código; si ninguno tiene suficientes dígitos, muestra
+un QR.
 
 ## Personalización con `.env`
 
@@ -34,7 +36,8 @@ defecto; la lista con comentarios está en `.env.example`.
 **Datos principales**
 
 - `OWNER_NUMBER`: tu número personal (solo dígitos, con código de país).
-- `PAIRING_NUMBER`: el número del bot que se vincula. Vacío = QR.
+- `PAIRING_NUMBER`: el número del bot que se vincula. Si está vacío usa
+  `OWNER_NUMBER`; si ninguno tiene al menos 8 dígitos, se muestra QR.
 - `PREFIX=.,/`: prefijos aceptados para los comandos, separados por coma.
 - `TZ=America/Mexico_City`: zona horaria para horarios, recordatorios y logs.
 
@@ -80,7 +83,8 @@ npm start
 - **Código**: la terminal imprime un código de 8 dígitos. En el teléfono del bot:
   WhatsApp → Ajustes → Dispositivos vinculados → Vincular un dispositivo →
   Vincular con número de teléfono, y escribes el código.
-- **QR**: escanea el código que aparece con el teléfono del bot.
+- **QR**: deja `OWNER_NUMBER` y `PAIRING_NUMBER` vacíos o usa números con menos
+  de 8 dígitos, y escanea el código que aparece con el teléfono del bot.
 
 La sesión queda en `auth/`. No la borres: si se pierde, hay que vincular de nuevo.
 Después de vincular, `npm run dev` reinicia el bot solo cuando cambias el código.
