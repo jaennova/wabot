@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { extractAudio, makeSticker, readStickerMeta, splitEmojis, stickerToImage } from "../src/stickers.js";
+import { extractAudio, makeSticker, readStickerMeta, stickerToImage } from "../src/stickers.js";
 
 const run = promisify(execFile);
 
@@ -90,16 +90,3 @@ describe("stickers", () => {
   }, 20_000);
 });
 
-describe("splitEmojis", () => {
-  it("separa dos emojis unidos", () => {
-    expect(splitEmojis(["😀😎"])).toEqual(["😀", "😎"]);
-  });
-
-  it("separa dos emojis con espacio", () => {
-    expect(splitEmojis(["😀", "😎"])).toEqual(["😀", "😎"]);
-  });
-
-  it("respeta emojis compuestos", () => {
-    expect(splitEmojis(["❤️", "👨‍👩‍👧"])).toEqual(["❤️", "👨‍👩‍👧"]);
-  });
-});

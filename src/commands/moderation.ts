@@ -40,7 +40,7 @@ function groupToggle(options: {
     run: async (ctx) => {
       const value = parseOnOff(ctx.args[0]);
       if (value === null) {
-        await ctx.reply(`Usá ${ctx.prefix}${options.name} on u off.`);
+        await ctx.reply(`Usa ${ctx.prefix}${options.name} on u off.`);
         return;
       }
       await ctx.store.updateGroup(ctx.jid, { [options.key]: value });
@@ -152,7 +152,7 @@ export const warn: Command = {
   run: async (ctx) => {
     const target = targetOf(ctx);
     if (!target) {
-      await ctx.reply("A quién? Mencioná o respondé a su mensaje.");
+      await ctx.reply("¿A quién? Menciona o responde a su mensaje.");
       return;
     }
 
@@ -192,7 +192,7 @@ export const unwarn: Command = {
   run: async (ctx) => {
     const target = targetOf(ctx);
     if (!target) {
-      await ctx.reply("A quién? Mencioná o respondé a su mensaje.");
+      await ctx.reply("¿A quién? Menciona o responde a su mensaje.");
       return;
     }
     await ctx.store.addWarning(ctx.jid, target, -1);
@@ -234,7 +234,7 @@ export const warnLimit: Command = {
   run: async (ctx) => {
     const value = Number.parseInt(ctx.args[0] ?? "", 10);
     if (!Number.isFinite(value) || value < 1 || value > 10) {
-      await ctx.reply("Pasá un número entre 1 y 10.");
+      await ctx.reply("Escribe un número entre 1 y 10.");
       return;
     }
     await ctx.store.updateGroup(ctx.jid, { warnLimit: value });
@@ -254,7 +254,7 @@ export const anticall: Command = {
   run: async (ctx) => {
     const value = parseOnOff(ctx.args[0]);
     if (value === null) {
-      await ctx.reply(`Usá ${ctx.prefix}anticall on u off.`);
+      await ctx.reply(`Usa ${ctx.prefix}anticall on u off.`);
       return;
     }
     await ctx.store.updateGlobal({ anticall: value });
@@ -274,7 +274,7 @@ export const mode: Command = {
   run: async (ctx) => {
     const value = (ctx.args[0] ?? "").toLowerCase();
     if (value !== "public" && value !== "admin" && value !== "private") {
-      await ctx.reply(`Modo actual: ${ctx.store.global().mode}. Usá public, admin o private.`);
+      await ctx.reply(`Modo actual: ${ctx.store.global().mode}. Usa public, admin o private.`);
       return;
     }
     await ctx.store.updateGlobal({ mode: value });

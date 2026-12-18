@@ -16,10 +16,9 @@ export function renderMenu(options: MenuOptions): string | null {
   const visible = options.commands.filter((command) => options.isGroup || !command.groupOnly);
   const name = options.greetingName?.trim();
   const lines: string[] = [
-    "╭━━〔 🤖 *WABOT* 〕━━╮",
-    name ? `┃ 👋 Hola, *${name}*` : "┃ 👋 Hola",
-    `┃ 📜 ${visible.length} comandos · ⚙️ Prefijo: \`${options.prefix}\``,
-    "╰━━━━━━━━━━━━━━━━━━╯",
+    "🤖 *WABOT*",
+    name ? `> 👋 Hola, *${name}*` : "> 👋 Hola",
+    `> 📜 *${visible.length} comandos* · ⚙️ Prefijo \`${options.prefix}\``,
     "",
   ];
 
@@ -30,17 +29,17 @@ export function renderMenu(options: MenuOptions): string | null {
 
     if (items.length === 0) continue;
 
-    lines.push(`┏━〔 ${category.emoji} *${category.label.toUpperCase()}* 〕`);
+    lines.push(`*${category.emoji} ${category.label}* · ${items.length}`);
     for (const command of items) {
       const aliases = [command.english, ...(command.short ?? [])]
         .filter((alias) => alias.toLowerCase() !== command.name.toLowerCase())
         .map((alias) => `${options.prefix}${alias}`)
         .join(" · ");
-      const usage = command.usage ? ` _${command.usage}_` : "";
-      const aliasPart = aliases ? ` _(${aliases})_` : "";
-      lines.push(`┃ ▸ \`${options.prefix}${command.name}\`${aliasPart} — ${command.description}${usage}`);
+      const aliasPart = aliases ? ` · _(${aliases})_` : "";
+      const usagePart = command.usage ? ` · _${command.usage}_` : "";
+      lines.push(`> \`${options.prefix}${command.name}\` — ${command.description}${aliasPart}${usagePart}`);
     }
-    lines.push("┗━━━━━━━━━━━━━━━━━━━━", "");
+    lines.push("");
   }
 
   const notes: string[] = [];
@@ -49,12 +48,12 @@ export function renderMenu(options: MenuOptions): string | null {
   }
   if (selected.length > 1) {
     notes.push(
-      `💡 _Filtrá con_ \`${options.prefix}menu <categoría>\`: ${COMMAND_CATEGORIES.map(
+      `💡 _Filtra con_ \`${options.prefix}menu <categoría>\`: ${COMMAND_CATEGORIES.map(
         (category) => `\`${category.id}\``,
       ).join(" · ")}`,
     );
   } else {
-    notes.push(`💡 _Quitá el filtro con_ \`${options.prefix}menu\` _para ver todo._`);
+    notes.push(`💡 _Vuelve a_ \`${options.prefix}menu\` _para ver todo._`);
   }
 
   lines.push(notes.map((note) => `> ${note}`).join("\n"));
@@ -80,7 +79,7 @@ export const menu: Command = {
 
     if (!body) {
       const options = COMMAND_CATEGORIES.map((category) => `\`${category.id}\``).join(", ");
-      await reply(`No conozco esa categoría. Probá: ${options}.`);
+      await reply(`No conozco esa categoría. Prueba: ${options}.`);
       return;
     }
 

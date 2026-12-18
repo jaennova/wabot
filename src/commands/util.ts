@@ -63,7 +63,7 @@ export const reminder: Command = {
     if (action === "del" || action === "delete" || action === "borrar" || action === "cancelar") {
       const wanted = (rest[0] ?? "").trim().toLowerCase();
       if (!wanted) {
-        await ctx.reply(`Usá ${ctx.prefix}${ctx.command} del <id>.`);
+        await ctx.reply(`Usa ${ctx.prefix}${ctx.command} del <id>.`);
         return;
       }
       const found = ctx.store
@@ -82,7 +82,7 @@ export const reminder: Command = {
     const duration = parseDuration(first);
     const text = rest.join(" ").trim();
     if (duration === null || !text) {
-      await ctx.reply(`Usá ${ctx.prefix}${ctx.command} 10m <texto>. Ejemplos: 30s, 15m, 2h, 1d.`);
+      await ctx.reply(`Usa ${ctx.prefix}${ctx.command} 10m <texto>. Ejemplos: 30s, 15m, 2h, 1d.`);
       return;
     }
     if (duration > 365 * 86_400_000) {
@@ -156,40 +156,6 @@ export const logs: Command = {
   },
 };
 
-export const backup: Command = {
-  name: "backup",
-  english: "backup",
-  short: ["bk"],
-  description: "Envía la configuración (settings.json) a tu privado",
-  category: "utilidad",
-  ownerOnly: true,
-  run: async (ctx) => {
-    await ctx.store.flush();
-    const buffer = await readFile(join(config.dataDir, "settings.json"));
-    const fileName = `wabot-settings-${new Date().toISOString().slice(0, 10)}.json`;
-    const ownerJid = `${config.ownerNumber}@s.whatsapp.net`;
-    const caption = "📦 *Backup de configuración de wabot*";
-
-    try {
-      await ctx.sock.sendMessage(ownerJid, {
-        document: buffer,
-        mimetype: "application/json",
-        fileName,
-        caption,
-      });
-      ctx.log("backup enviado al privado", { bytes: buffer.length });
-      await ctx.reply("📦 Backup enviado a tu privado.");
-    } catch {
-      ctx.log("backup enviado al chat actual", { bytes: buffer.length });
-      await ctx.sock.sendMessage(
-        ctx.jid,
-        { document: buffer, mimetype: "application/json", fileName, caption },
-        { quoted: ctx.msg },
-      );
-    }
-  },
-};
-
 export const qr: Command = {
   name: "qr",
   english: "qr",
@@ -200,7 +166,7 @@ export const qr: Command = {
   run: async (ctx) => {
     const text = ctx.args.join(" ").trim();
     if (!text) {
-      await ctx.reply(`Usá ${ctx.prefix}${ctx.command} <texto o link>.`);
+      await ctx.reply(`Usa ${ctx.prefix}${ctx.command} <texto o link>.`);
       return;
     }
 
@@ -224,7 +190,7 @@ export const weather: Command = {
   run: async (ctx) => {
     const city = ctx.args.join(" ").trim();
     if (!city) {
-      await ctx.reply(`Usá ${ctx.prefix}${ctx.command} <ciudad>.`);
+      await ctx.reply(`Usa ${ctx.prefix}${ctx.command} <ciudad>.`);
       return;
     }
 
@@ -250,7 +216,7 @@ export const weather: Command = {
       await ctx.reply(lines.join("\n"));
       ctx.log("clima consultado", { city: report.place });
     } catch {
-      await ctx.reply("No pude consultar el clima ahora. Probá de nuevo en un rato.");
+      await ctx.reply("No pude consultar el clima ahora. Prueba de nuevo en un rato.");
     }
   },
 };
@@ -310,7 +276,7 @@ export const translate: Command = {
 
     const text = args.join(" ").trim() || quoted || "";
     if (!text) {
-      await ctx.reply(`Usá ${ctx.prefix}${ctx.command} [idioma] <texto> o respondé a un mensaje.`);
+      await ctx.reply(`Usa ${ctx.prefix}${ctx.command} [idioma] <texto> o responde a un mensaje.`);
       return;
     }
 
@@ -328,7 +294,7 @@ export const translate: Command = {
       await ctx.reply(body);
       ctx.log("traducción", { target, source: result.source });
     } catch {
-      await ctx.reply("No pude traducir ahora. Probá de nuevo en un rato.");
+      await ctx.reply("No pude traducir ahora. Prueba de nuevo en un rato.");
     }
   },
 };
@@ -343,7 +309,7 @@ export const poll: Command = {
   run: async (ctx) => {
     const parts = ctx.args.join(" ").split("|").map((part) => part.trim()).filter(Boolean);
     if (parts.length < 3) {
-      await ctx.reply(`Usá ${ctx.prefix}${ctx.command} Pregunta | Opción 1 | Opción 2.`);
+      await ctx.reply(`Usa ${ctx.prefix}${ctx.command} Pregunta | Opción 1 | Opción 2.`);
       return;
     }
 
@@ -382,7 +348,7 @@ export const alerts: Command = {
     const value = parseOnOff(ctx.args[0]);
     if (value === null) {
       const state = ctx.store.global().alerts ? "activadas" : "desactivadas";
-      await ctx.reply(`Alertas al dueño: *${state}*.\nUsá ${ctx.prefix}${ctx.command} on u off.`);
+      await ctx.reply(`Alertas al dueño: *${state}*.\nUsa ${ctx.prefix}${ctx.command} on u off.`);
       return;
     }
     await ctx.store.updateGlobal({ alerts: value });

@@ -105,7 +105,7 @@ export async function startConnection(handlers: ConnectionHandlers): Promise<voi
       const wantsCode = usePairingCode && !sock.authState.creds.registered;
 
       if (!wantsCode) {
-        logger.info("Escaneá este QR desde WhatsApp > Dispositivos vinculados:");
+        logger.info("Escanea este QR desde WhatsApp > Dispositivos vinculados:");
         qrcode.generate(qr, { small: true });
       } else if (!pairingRequested) {
         pairingRequested = true;
@@ -142,7 +142,7 @@ export async function startConnection(handlers: ConnectionHandlers): Promise<voi
     audit({ kind: "connection", status: "close", code: statusCode ?? "sin código" });
 
     if (statusCode === DisconnectReason.loggedOut) {
-      logger.error("la sesión se cerró desde el teléfono. Borrá la carpeta de sesión y volvé a vincular.");
+      logger.error("la sesión se cerró desde el teléfono. Borra la carpeta de sesión y vuelve a vincular.");
       process.exit(0);
     }
 

@@ -28,16 +28,16 @@ import {
 import { ping } from "./ping.js";
 import { defineCommands } from "./registry.js";
 import { status } from "./status.js";
-import { attp, emojiMix, pack, sticker, stickerWithAudio, take, toImg } from "./stickers.js";
-import { alerts, backup, logs, poll, qr, reminder, stats, translate, weather } from "./util.js";
+import { attp, pack, sticker, stickerWithAudio, take, toImg } from "./stickers.js";
+import { alerts, logs, poll, qr, reminder, stats, translate, weather } from "./util.js";
 import { farewell, rules, schedule, welcome } from "./welcome.js";
 
 /**
  * Registro manual de comandos.
  *
  * Para agregar uno: importalo arriba y sumalo al array de su categoría.
- * Para quitarlo: borrá la línea del array (y el import si ya no se usa).
- * Para cambiarlo: editá el objeto en su archivo de `src/commands/`.
+ * Para quitarlo: borra la línea del array (y el import si ya no se usa).
+ * Para cambiarlo: edita el objeto en su archivo de `src/commands/`.
  *
  * La categoría del array tiene que coincidir con `command.category`; si no,
  * `defineCommands` lanza al arrancar. Lo mismo con alias duplicados.
@@ -74,9 +74,9 @@ const moderationCommands: readonly Command[] = [
   anticall,
 ];
 
-const stickerCommands: readonly Command[] = [sticker, stickerWithAudio, take, toImg, emojiMix, attp, pack];
+const stickerCommands: readonly Command[] = [sticker, stickerWithAudio, take, toImg, attp, pack];
 
-const utilityCommands: readonly Command[] = [reminder, stats, logs, backup, qr, weather, translate, poll];
+const utilityCommands: readonly Command[] = [reminder, stats, logs, qr, weather, translate, poll];
 
 export const commands: readonly Command[] = defineCommands({
   info: infoCommands,

@@ -13,10 +13,10 @@ const utilityCommands = [reminder, ...];
 
 ## Agregar un comando
 
-1. Abrí el archivo de la familia que corresponda (`groups.ts`, `moderation.ts`,
+1. Abre el archivo de la familia que corresponda (`groups.ts`, `moderation.ts`,
    `stickers.ts`, `util.ts`, `welcome.ts`, `menu.ts`, `ping.ts`, `status.ts`) o
-   creá uno nuevo, por ejemplo `src/commands/encuestas.ts`.
-2. Exportá el objeto:
+   crea uno nuevo, por ejemplo `src/commands/encuestas.ts`.
+2. Exporta el objeto:
 
 ```ts
 import type { Command } from "../types.js";
@@ -38,23 +38,23 @@ export const miComando: Command = {
 };
 ```
 
-3. Importalo en `src/commands/index.ts` y sumalo al array de **su misma
+3. Impórtalo en `src/commands/index.ts` y súmalo al array de **su misma
    categoría**. Si la categoría no coincide, el bot no arranca y el error dice
    cuál es el problema.
-4. Corré `npm run check`.
+4. Ejecuta `npm run check`.
 
 El menú y `assertUniqueCommands` lo toman solos: no hay otra lista que
 actualizar.
 
 ## Cambiar un comando
 
-Editá el objeto en su archivo. Si cambiás `name`, `english` o `short`, revisá que
+Edita el objeto en su archivo. Si cambias `name`, `english` o `short`, revisa que
 no choque con otro alias: el arranque falla con `alias duplicado: "x" lo usan A y B`.
 
 ## Quitar un comando
 
-Borrá su línea del array de `src/commands/index.ts`. Si el archivo queda sin
-exports usados, quitá también el import. Los alias y el menú se actualizan solos.
+Borra su línea del array de `src/commands/index.ts`. Si el archivo queda sin
+exports usados, quita también el import. Los alias y el menú se actualizan solos.
 
 ## Reglas que se validan al arrancar
 
@@ -81,5 +81,5 @@ exports usados, quitá también el import. Los alias y el menú se actualizan so
 ## Tests
 
 `test/router.test.ts` recorre el registro real y falla si hay alias duplicados.
-`test/registry.test.ts` valida categorías, nombres y flags. Si agregás lógica
-nueva (parseo, cálculo, formato), sumá un test en `test/`.
+`test/registry.test.ts` valida categorías, nombres y flags. Si agregas lógica
+nueva (parseo, cálculo, formato), suma un test en `test/`.

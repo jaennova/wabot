@@ -9,9 +9,9 @@ describe("renderMenu", () => {
     const text = renderMenu({ ...base, greetingName: "Ana" })!;
     expect(text).toContain("WABOT");
     expect(text).toContain("Hola, *Ana*");
-    expect(text).toContain("*INFORMACIÓN*");
-    expect(text).toContain("*MODERACIÓN*");
-    expect(text).toContain("*STICKERS*");
+    expect(text).toContain("*ℹ️ Información*");
+    expect(text).toContain("*🛡️ Moderación*");
+    expect(text).toContain("*🎨 Stickers*");
     expect(text).toContain("`.menu`");
     expect(text).toContain("_(.help · .h)_");
     expect(text).toContain("_(.s)_");
@@ -27,14 +27,14 @@ describe("renderMenu", () => {
 
   it("filtra por categoría sin importar acentos", () => {
     const text = renderMenu({ ...base, filter: "moderacion" })!;
-    expect(text).toContain("*MODERACIÓN*");
-    expect(text).not.toContain("*INFORMACIÓN*");
-    expect(text).not.toContain("Filtrá con");
+    expect(text).toContain("*🛡️ Moderación*");
+    expect(text).not.toContain("Información");
+    expect(text).not.toContain("Filtra con");
   });
 
   it("acepta nombres en inglés", () => {
-    expect(renderMenu({ ...base, filter: "group" })).toContain("*GRUPOS*");
-    expect(renderMenu({ ...base, filter: "stickers" })).toContain("*STICKERS*");
+    expect(renderMenu({ ...base, filter: "group" })).toContain("*👥 Grupos*");
+    expect(renderMenu({ ...base, filter: "stickers" })).toContain("*🎨 Stickers*");
   });
 
   it("devuelve null si la categoría no existe", () => {
@@ -43,6 +43,8 @@ describe("renderMenu", () => {
 
   it("no repite el nombre canónico en los alias", () => {
     const text = renderMenu({ ...base, filter: "stickers" })!;
-    expect(text).toContain("▸ `.sticker` _(.s)_");
+    expect(text).toContain("> `.sticker` —");
+    expect(text).toContain("· _(.s)_");
+    expect(text).not.toContain("(.sticker");
   });
 });

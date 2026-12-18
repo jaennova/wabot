@@ -47,7 +47,7 @@ function messageConfig(options: {
       if (action === "set" || action === "texto" || action === "text") {
         const text = ctx.args.slice(1).join(" ").trim();
         if (!text) {
-          await ctx.reply("Escribí el texto después de set.");
+          await ctx.reply("Escribe el texto después de set.");
           return;
         }
         await ctx.store.updateGroup(ctx.jid, { [options.textKey]: text } as Partial<GroupSettings>);
@@ -106,14 +106,14 @@ export const rules: Command = {
     }
 
     if (!isGroupAdmin(ctx.group, ctx.senderIds)) {
-      await ctx.reply("Necesitás ser administrador del grupo.");
+      await ctx.reply("Necesitas ser administrador del grupo.");
       return;
     }
 
     if (action === "set") {
       const text = ctx.args.slice(1).join(" ").trim();
       if (!text) {
-        await ctx.reply("Escribí las reglas después de set.");
+        await ctx.reply("Escribe las reglas después de set.");
         return;
       }
       await ctx.store.updateGroup(ctx.jid, { rules: text });
@@ -150,7 +150,7 @@ export const schedule: Command = {
       await ctx.reply(
         settings.schedule
           ? `Horario: cierra ${settings.schedule.close}, abre ${settings.schedule.open}.`
-          : `Sin horario. Usá ${ctx.prefix}${ctx.command} 23:00 08:00 o ${ctx.prefix}${ctx.command} off.`,
+          : `Sin horario. Usa ${ctx.prefix}${ctx.command} 23:00 08:00 o ${ctx.prefix}${ctx.command} off.`,
       );
       return;
     }
@@ -166,7 +166,7 @@ export const schedule: Command = {
     const openRaw = (ctx.args[1] ?? "").trim();
     const open = parseTime(openRaw);
     if (close === null || open === null) {
-      await ctx.reply(`Usá ${ctx.prefix}${ctx.command} 23:00 08:00 o ${ctx.prefix}${ctx.command} off.`);
+      await ctx.reply(`Usa ${ctx.prefix}${ctx.command} 23:00 08:00 o ${ctx.prefix}${ctx.command} off.`);
       return;
     }
     if (close === open) {

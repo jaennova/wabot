@@ -35,7 +35,7 @@ export function checkAccess(command: Command, state: PermissionState): string | 
     return "Solo el dueño del bot puede usar esto.";
   }
   if (command.adminOnly && !state.owner && !state.admin) {
-    return "Necesitás ser administrador del grupo.";
+    return "Necesitas ser administrador del grupo.";
   }
   if (command.botAdmin && !state.botAdmin) {
     return "Necesito ser administrador del grupo para hacer eso.";

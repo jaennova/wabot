@@ -161,6 +161,6 @@ export async function handleMessage(input: HandleInput): Promise<void> {
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     audit({ kind: "error", command: command.name, user, chat: jid, ...groupLog(group), reason });
-    await reply(`No pude completar ${command.name}. Revisá el log.`);
+    await reply(`No pude completar ${command.name}. Revisa el log.`);
   }
 }

@@ -4,7 +4,7 @@ Bot de WhatsApp para administrar grupos, sobre Baileys. Sin panel, sin base de
 datos, sin plugins: solo lo necesario.
 
 > Baileys usa la API **no oficial** de WhatsApp Web. Viola los términos de
-> servicio de WhatsApp y Meta puede banear el número. Usalo con un número
+> servicio de WhatsApp y Meta puede banear el número. Úsalo con un número
 > secundario, nunca con el principal.
 
 ## Requisitos
@@ -16,7 +16,7 @@ datos, sin plugins: solo lo necesario.
 
 ```bash
 npm install
-cp .env.example .env   # completá OWNER_NUMBER y PAIRING_NUMBER
+cp .env.example .env   # completa OWNER_NUMBER y PAIRING_NUMBER
 ```
 
 `OWNER_NUMBER` es tu número personal (el que va a poder usar comandos de dueño).
@@ -31,11 +31,11 @@ npm start
 
 - **Código**: la terminal imprime un código de 8 dígitos. En el teléfono del bot:
   WhatsApp → Ajustes → Dispositivos vinculados → Vincular un dispositivo →
-  Vincular con número de teléfono, y escribís el código.
-- **QR**: escaneá el código que aparece con el teléfono del bot.
+  Vincular con número de teléfono, y escribes el código.
+- **QR**: escanea el código que aparece con el teléfono del bot.
 
 La sesión queda en `auth/`. No la borres: si se pierde, hay que vincular de nuevo.
-Después de vincular, `npm run dev` reinicia el bot solo cuando cambiás el código.
+Después de vincular, `npm run dev` reinicia el bot solo cuando cambias el código.
 
 ## Probar
 
@@ -50,8 +50,8 @@ En un grupo donde el bot sea administrador:
 .abrir
 ```
 
-Para expulsar: respondé a un mensaje o mencioná a la persona con `.expulsar`.
-`.borrar` funciona respondiendo al mensaje que querés borrar.
+Para expulsar: responde a un mensaje o menciona a la persona con `.expulsar`.
+`.borrar` funciona respondiendo al mensaje que deseas borrar.
 
 ## Comandos
 
@@ -90,16 +90,14 @@ cerrar/abrir, `.w` advertir).
 | `.warnlimit` | `.warnlimit` | `.wl` | Límite antes de expulsar (1-10) |
 | `.anticall` | `.anticall` | `.ac` | Rechaza llamadas (dueño) |
 | `.sticker` | `.sticker` | `.s` | Imagen, video o gif → sticker |
-| `.stickerconaudio` | `.soundsticker` | `.sa` | Video → sticker animado con su audio |
+| `.stickeraudio` | `.soundsticker` | `.sa` | Video → sticker animado con su audio |
 | `.take` | `.take` | `.t` | Cambia pack y autor de un sticker |
 | `.toimg` | `.toimage` | `.ti` | Sticker → imagen PNG |
-| `.emojimix` | `.emojimix` | `.em` | Combina dos emojis en un sticker |
 | `.attp` | `.attp` | `.at` | Texto → sticker animado |
 | `.pack` | `.pack` | `.pk` | `save <nombre>`, `list`, `del <nombre>` o `<nombre>` |
 | `.recordatorio` | `.reminder` | `.rec` | `10m texto`, `list`, `del <id>` |
 | `.estadisticas` | `.stats` | `.ss` | Resumen del log de acciones |
 | `.logs` | `.logs` | `.lg` | Últimas líneas del log (dueño) |
-| `.backup` | `.backup` | `.bk` | Manda `settings.json` al privado del dueño |
 | `.qr` | `.qr` | `.q` | Genera un QR en imagen |
 | `.clima` | `.weather` | `.cl` | Clima actual de una ciudad (Open-Meteo) |
 | `.traducir` | `.translate` | `.tr` | Traduce texto o mensaje respondido |
@@ -136,7 +134,7 @@ los permisos del comando.
 
 El horario revisa cada 30 s y aplica el cambio una sola vez por ventana (no
 repite el aviso ni pisa un cierre manual dentro de la misma franja). Usa la hora
-local del servidor: revisá que la zona horaria sea la tuya (`TZ` en `.env`).
+local del servidor: revisa que la zona horaria sea la tuya (`TZ` en `.env`).
 
 ```
 .horario 23:00 08:00
@@ -151,15 +149,14 @@ local del servidor: revisá que la zona horaria sea la tuya (`TZ` en `.env`).
   se codifican con calidad alta (94) y, si superan 1 MB, primero bajan los fps
   (12 → 10 → 8 → 6) y recién después la calidad. Los videos HDR se convierten a
   SDR para que no salgan lavados.
-- `.sa` (`.soundsticker`) toma un video propio o respondido, arma el sticker
-  animado y le adjunta su audio como Ogg Opus (hasta 30 s, límite de WhatsApp).
-  WhatsApp muestra el sticker con sonido en clientes actuales; en versiones
-  viejas se ve el sticker sin audio. Si el video no tiene sonido, usa `.s`.
+- `.sa` (`.stickeraudio` / `.soundsticker`) toma un video propio o respondido,
+  arma el sticker animado y le adjunta su audio como Ogg Opus (hasta 30 s,
+  límite de WhatsApp). WhatsApp muestra el sticker con sonido en clientes
+  actuales; en versiones viejas se ve el sticker sin audio. Si el video no
+  tiene sonido, usa `.s`.
 - `.take Pack | Autor` responde a un sticker y lo reenvía firmado. El pack y
   autor por defecto salen de `STICKER_PACK` y `STICKER_AUTHOR`.
 - `.ti` convierte un sticker respondido en PNG (primer cuadro si es animado).
-- `.em` descarga los emojis de Twemoji (necesita internet) y los pega lado a
-  lado en un sticker.
 - `.at Hola` genera un sticker animado de 12 cuadros con `ffmpeg`.
 - `.pk save favoritos` (admin, respondiendo a un sticker), `.pk favoritos`
   envía hasta 10 y `.pk del favoritos` borra el pack. Los packs se guardan en
@@ -172,11 +169,9 @@ local del servidor: revisá que la zona horaria sea la tuya (`TZ` en `.env`).
   un grupo. `.rec list` y `.rec del <id>` lo administran.
 - `.ss` lee `data/actions.log` y cuenta comandos, acciones, denegados y errores.
 - `.lg [n]` manda las últimas `n` entradas (10 por defecto, máx. 30) solo al dueño.
-- `.bk` primero hace `flush()` y manda el JSON al privado del dueño; si falla
-  lo manda al chat actual.
 - `.q texto` usa `qrcode` para generar un PNG.
 - `.cl ciudad` consulta Open-Meteo (geocoding + forecast, sin API key).
-- `.tr [idioma] texto` o respondiendo a un mensaje; si no ponés idioma usa
+- `.tr [idioma] texto` o respondiendo a un mensaje; si no indicas idioma usa
   inglés. Usa el endpoint público de Google Translate.
 - `.enc Pregunta | Opción 1 | Opción 2` manda una encuesta nativa de WhatsApp.
 - `.av on|off` prende o apaga los avisos al dueño. Con alertas activas manda un
@@ -217,7 +212,7 @@ src/
   schedule.ts     cálculos de horario (puro)
   scheduler.ts    tarea que aplica el horario cada 30 s
   media.ts        localizar y descargar media propia o citada
-  stickers.ts     crear stickers, audio, metadatos, emojimix, toimg
+  stickers.ts     crear stickers, audio, metadatos, toimg
   textsticker.ts  sticker animado de texto con ffmpeg
   packs.ts        packs de stickers por grupo en disco
   reminders.ts    duración de recordatorios y entrega de vencidos
@@ -236,8 +231,8 @@ src/
 ### Agregar, cambiar o quitar un comando
 
 El registro está en `src/commands/index.ts`, agrupado por categoría. Para agregar
-un comando: creá el objeto `Command` en su archivo, importalo y sumalo al array
-de su categoría. Para quitarlo, borrá esa línea. El menú y la validación de
+un comando: crea el objeto `Command` en su archivo, impórtalo y súmalo al array
+de su categoría. Para quitarlo, borra esa línea. El menú y la validación de
 alias se actualizan solos.
 
 La guía completa, con ejemplo y flags de permisos, está en
@@ -260,8 +255,8 @@ Eso corre typecheck, lint y tests (incluye el registro real de comandos).
 
 - ~~Sprint 1: base, grupos y moderación~~ (hecho)
 - ~~Sprint 2: bienvenida/despedida con plantilla, reglas, horario, rotar enlace~~ (hecho)
-- ~~Sprint 3: stickers (imagen/video), take, toimg, emojimix, attp, packs~~ (hecho)
-- ~~Sprint 4: recordatorio, stats, logs, backup, qr, clima, traducir, encuesta, alertas~~ (hecho)
+- ~~Sprint 3: stickers (imagen/video), take, toimg, attp, packs~~ (hecho)
+- ~~Sprint 4: recordatorio, stats, logs, qr, clima, traducir, encuesta, alertas~~ (hecho)
 - **Sprint 5**: IA (`.ia`, moderación semántica, transcripción), operación
   (`.reiniciar`, `.apagar`, healthcheck) y deploy
 

@@ -16,7 +16,7 @@ function targets(ctx: CommandContext): string[] {
   return [...found].filter((jid) => !ctx.senderIds.has(jid) && jid !== self);
 }
 
-const noTarget = "Mencioná a alguien, respondé a su mensaje o escribí su número.";
+const noTarget = "Menciona a alguien, responde a su mensaje o escribe su número.";
 
 async function apply(
   ctx: CommandContext,
@@ -100,12 +100,12 @@ export const del: Command = {
   name: "borrar",
   english: "delete",
   short: ["e"],
-  description: "Borra el mensaje al que respondés",
+  description: "Borra el mensaje respondido",
   category: "grupo",
   run: async (ctx) => {
     const info = contextInfoOf(ctx.msg);
     if (!info?.stanzaId) {
-      await ctx.reply("Respondé al mensaje que querés borrar.");
+      await ctx.reply("Responde al mensaje que deseas borrar.");
       return;
     }
 
@@ -189,7 +189,7 @@ export const link: Command = {
           code ? `Nuevo enlace: https://chat.whatsapp.com/${code}` : "Listo, el enlace anterior quedó invalidado.",
         );
       } catch {
-        await ctx.reply("No pude rotar el enlace. Asegurate de que el bot sea administrador.");
+        await ctx.reply("No pude rotar el enlace. Asegúrate de que el bot sea administrador.");
       }
       return;
     }
@@ -210,7 +210,7 @@ export const setName: Command = {
   run: async (ctx) => {
     const name = ctx.args.join(" ").trim();
     if (!name) {
-      await ctx.reply("Escribí el nuevo nombre.");
+      await ctx.reply("Escribe el nuevo nombre.");
       return;
     }
     await ctx.sock.groupUpdateSubject(ctx.jid, name);

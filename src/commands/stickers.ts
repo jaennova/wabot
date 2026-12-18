@@ -5,9 +5,7 @@ import { deletePack, listPacks, loadPack, saveStickerToPack } from "../packs.js"
 import {
   extractAudio,
   makeSticker,
-  mixEmojis,
   readStickerMeta,
-  splitEmojis,
   stickerToImage,
 } from "../stickers.js";
 import { makeAnimatedTextSticker } from "../textsticker.js";
@@ -15,7 +13,7 @@ import type { Command, CommandContext } from "../types.js";
 
 const defaultMeta = { pack: config.stickerPack, author: config.stickerAuthor };
 
-const noMedia = "Respondé a una imagen, video o gif (o mandala con el comando de pie de foto).";
+const noMedia = "Responde a una imagen, video o gif (o envíala con el comando como pie de foto).";
 
 async function sendSticker(ctx: CommandContext, output: Awaited<ReturnType<typeof makeSticker>>): Promise<void> {
   await ctx.sock.sendMessage(
@@ -47,7 +45,7 @@ export const sticker: Command = {
 };
 
 export const stickerWithAudio: Command = {
-  name: "stickerconaudio",
+  name: "stickeraudio",
   english: "soundsticker",
   short: ["sa"],
   description: "Convierte un video en sticker animado con su audio",
@@ -56,7 +54,7 @@ export const stickerWithAudio: Command = {
   run: async (ctx) => {
     const target = resolveMedia(ctx.msg);
     if (!target || target.kind !== "video") {
-      await ctx.reply("Respondé a un video (o mandalo con este comando de pie de foto).");
+      await ctx.reply("Responde a un video (o envíalo con este comando como pie de foto).");
       return;
     }
 
@@ -84,8 +82,8 @@ export const stickerWithAudio: Command = {
       ctx.log("no pude crear sticker con audio", { reason });
       await ctx.reply(
         reason === "el video no tiene audio"
-          ? "Ese video no tiene audio: para un sticker normal usá `.sticker`."
-          : "No pude crear el sticker con audio. Revisá que el video tenga sonido y que ffmpeg esté instalado.",
+          ? "Ese video no tiene audio: para un sticker normal usa `.sticker`."
+          : "No pude crear el sticker con audio. Revisa que el video tenga sonido y que ffmpeg esté instalado.",
       );
     }
   },
@@ -101,7 +99,7 @@ export const take: Command = {
   run: async (ctx) => {
     const target = resolveMedia(ctx.msg);
     if (!target || target.kind !== "sticker") {
-      await ctx.reply("Respondé a un sticker.");
+      await ctx.reply("Responde a un sticker.");
       return;
     }
 
@@ -123,12 +121,12 @@ export const toImg: Command = {
   english: "toimage",
   short: ["ti"],
   description: "Convierte un sticker en imagen",
-  usage: "<respondé al sticker>",
+  usage: "<sticker respondido>",
   category: "stickers",
   run: async (ctx) => {
     const target = resolveMedia(ctx.msg);
     if (!target || target.kind !== "sticker") {
-      await ctx.reply("Respondé a un sticker.");
+      await ctx.reply("Responde a un sticker.");
       return;
     }
 
@@ -136,31 +134,6 @@ export const toImg: Command = {
     const png = await stickerToImage(raw);
     await ctx.sock.sendMessage(ctx.jid, { image: png }, { quoted: ctx.msg });
     ctx.log("sticker convertido a imagen", { bytes: png.length });
-  },
-};
-
-export const emojiMix: Command = {
-  name: "emojimix",
-  english: "emojimix",
-  short: ["em"],
-  description: "Combina dos emojis en un sticker",
-  usage: "<emoji1> <emoji2>",
-  category: "stickers",
-  run: async (ctx) => {
-    const emojis = splitEmojis(ctx.args);
-    if (emojis.length !== 2) {
-      await ctx.reply(`Usá ${ctx.prefix}${ctx.command} 😀 😎 (dos emojis).`);
-      return;
-    }
-
-    try {
-      const image = await mixEmojis(emojis[0]!, emojis[1]!);
-      const output = await makeSticker(image, defaultMeta);
-      await sendSticker(ctx, output);
-      ctx.log("emojimix", { emojis: emojis.join(" ") });
-    } catch {
-      await ctx.reply("No pude combinar esos emojis.");
-    }
   },
 };
 
@@ -174,7 +147,7 @@ export const attp: Command = {
   run: async (ctx) => {
     const text = ctx.args.join(" ").trim();
     if (!text) {
-      await ctx.reply(`Usá ${ctx.prefix}${ctx.command} <texto>.`);
+      await ctx.reply(`Usa ${ctx.prefix}${ctx.command} <texto>.`);
       return;
     }
     if (text.length > 60) {
@@ -187,7 +160,7 @@ export const attp: Command = {
       await sendSticker(ctx, output);
       ctx.log("attp creado", { chars: text.length });
     } catch {
-      await ctx.reply("No pude crear el sticker animado. Revisá que ffmpeg esté instalado.");
+      await ctx.reply("No pude crear el sticker animado. Revisa que ffmpeg esté instalado.");
     }
   },
 };
@@ -210,7 +183,7 @@ export const pack: Command = {
       await ctx.reply(
         packs.length > 0
           ? ["*Packs*", ...packs.map((item) => `• ${item.name} (${item.count})`)].join("\n")
-          : `No hay packs todavía. Usá ${ctx.prefix}${ctx.command} save <nombre> respondiendo a un sticker.`,
+          : `No hay packs todavía. Usa ${ctx.prefix}${ctx.command} save <nombre> respondiendo a un sticker.`,
       );
       return;
     }
@@ -223,7 +196,7 @@ export const pack: Command = {
       }
       const target = resolveMedia(ctx.msg);
       if (!target || target.kind !== "sticker") {
-        await ctx.reply("Respondé al sticker que querés guardar.");
+        await ctx.reply("Responde al sticker que deseas guardar.");
         return;
       }
 

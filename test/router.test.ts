@@ -97,4 +97,16 @@ describe("registro de comandos", () => {
       botAdmin: true,
     });
   });
+
+  it("sticker con audio se invoca con .stickeraudio, .soundsticker y .sa", () => {
+    expect(findCommand(commands, "stickeraudio")?.name).toBe("stickeraudio");
+    expect(findCommand(commands, "soundsticker")?.name).toBe("stickeraudio");
+    expect(findCommand(commands, "sa")?.name).toBe("stickeraudio");
+  });
+
+  it("ya no registra emojimix ni backup", () => {
+    expect(findCommand(commands, "emojimix")).toBeUndefined();
+    expect(findCommand(commands, "backup")).toBeUndefined();
+    expect(findCommand(commands, "bk")).toBeUndefined();
+  });
 });
